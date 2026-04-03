@@ -1,0 +1,3422 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:upply_app/core/constants/app_colors.dart';
+import 'package:upply_app/features/auth/data/user_model.dart';
+import 'package:upply_app/features/auth/view/login_view.dart';
+import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dart';
+
+import 'package:upply_app/features/profile/data/models/skills_model.dart';
+import 'package:upply_app/features/profile/data/Profile_view_repo.dart';
+import 'package:upply_app/features/profile/data/models/Projects_model.dart';
+import 'package:upply_app/features/profile/data/models/experience_model.dart';
+import 'package:upply_app/features/profile/data/models/link_model.dart';
+import 'package:upply_app/shared/custom_but.dart';
+import 'package:upply_app/shared/custom_but_add_s.dart';
+import 'package:upply_app/shared/custom_dateTextFormField.dart';
+import 'package:upply_app/shared/custom_text.dart';
+import 'package:upply_app/shared/custom_textFormField.dart';
+
+class ProfileView extends StatefulWidget {
+  const ProfileView({super.key});
+
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  TextEditingController firstNameController = TextEditingController();
+  TextEditingController lastNameController = TextEditingController();
+  TextEditingController universityNameController = TextEditingController();
+  //
+  //
+  TextEditingController skillNameController = TextEditingController();
+  TextEditingController jobTitleController = TextEditingController();
+  TextEditingController organizationController = TextEditingController();
+  TextEditingController startDateController = TextEditingController();
+  TextEditingController endDateController = TextEditingController();
+  TextEditingController descriptionController = TextEditingController();
+  //
+  //
+
+  TextEditingController projectTitleController = TextEditingController();
+  TextEditingController projectURLController = TextEditingController();
+  TextEditingController technologiesController = TextEditingController();
+  TextEditingController startDateProController = TextEditingController();
+  TextEditingController endDateProController = TextEditingController();
+  TextEditingController descriptionProController = TextEditingController();
+  //
+  //
+
+  TextEditingController urlController = TextEditingController();
+  String? startDateIso;
+  String? endDateIso;
+
+  String? startDateProIso;
+  String? endDateProIso;
+  String? selectedCategory;
+
+  ProfileViewRepo viewRepo = ProfileViewRepo(); // GET
+  ProfileRepo repo = ProfileRepo(); // POST
+  //info
+  UserModel? user;
+
+  Future<void> getUser() async {
+    final result = await viewRepo.getUser();
+
+    if (!mounted) return;
+
+    setState(() {
+      user = result;
+    });
+  }
+
+  //Skills
+  List<SkillModel> skills = [];
+  Future<void> getSkills() async {
+    final result = await viewRepo.getSkills();
+
+    if (!mounted) return;
+
+    setState(() {
+      skills = result;
+    });
+  }
+
+  //Experience
+  List<ExperienceModel> experiences = [];
+  Future<void> getExperiences() async {
+    final result = await viewRepo.getExperiences();
+
+    if (!mounted) return;
+
+    setState(() {
+      experiences = result;
+    });
+  }
+
+  String formatDate(String isoDate) {
+    try {
+      final date = DateTime.parse(isoDate);
+      return "${date.day}/${date.month}/${date.year}";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  //projects
+  List<ProjectsModel> projects = [];
+  Future<void> getProjects() async {
+    final result = await viewRepo.getProjects();
+
+    if (!mounted) return;
+
+    setState(() {
+      projects = result;
+    });
+  }
+
+  //links
+  List<LinkModel> links = [];
+  Future<void> getLinks() async {
+    final result = await viewRepo.getLinks();
+
+    if (!mounted) return;
+
+    setState(() {
+      links = result;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    getUser();
+    getSkills();
+    getExperiences();
+    getProjects();
+    getLinks();
+  }
+
+  @override
+  void dispose() {
+    skillNameController.dispose();
+    jobTitleController.dispose();
+    organizationController.dispose();
+    startDateController.dispose();
+    endDateController.dispose();
+    descriptionController.dispose();
+    projectTitleController.dispose();
+    projectURLController.dispose();
+    technologiesController.dispose();
+    startDateProController.dispose();
+    endDateProController.dispose();
+    descriptionProController.dispose();
+
+    urlController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (user == null) {
+      return Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return Scaffold(
+      backgroundColor: AppColors.primary2,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    Container(
+                      height: 180,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(22),
+                          bottomRight: Radius.circular(22),
+                        ),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xff2D236A), Color(0xff5845D0)],
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              right: 10,
+                              bottom: 15,
+                            ),
+                            child: GestureDetector(
+                              onTap: () {
+                                firstNameController.text = user!.firstName;
+                                lastNameController.text = user!.lastName;
+                                universityNameController.text =
+                                    user!.university ?? "";
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return Dialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(16),
+                                      ),
+                                      child: Container(
+                                        width: 400,
+                                        height: 400,
+
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 22,
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+
+                                            children: [
+                                              CustomText(
+                                                text: 'Edit Personal Info',
+                                                color: AppColors.primary,
+                                                weight: FontWeight.bold,
+                                                size: 23,
+                                              ),
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'First Name',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'First name',
+                                                    isPassword: false,
+                                                    controller:
+                                                        firstNameController,
+                                                    validatorText:
+                                                        'First name is required',
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Last Name',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'Last name',
+                                                    isPassword: false,
+                                                    controller:
+                                                        lastNameController,
+                                                    validatorText:
+                                                        'Last name is required',
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'University',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'University name',
+                                                    isPassword: false,
+                                                    controller:
+                                                        universityNameController,
+                                                    validatorText:
+                                                        'University name is required',
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 25),
+
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  CustomButAddS(
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                    },
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Cancel',
+                                                    colorText:
+                                                        AppColors.primary,
+                                                  ),
+
+                                                  CustomButAddS(
+                                                    backgroundColor:
+                                                        AppColors.primary,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Update',
+                                                    colorText: Colors.white,
+                                                    onTap: () async {
+                                                      if (firstNameController
+                                                              .text
+                                                              .isEmpty ||
+                                                          lastNameController
+                                                              .text
+                                                              .isEmpty) {
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                              "Please fill all fields",
+                                                            ),
+                                                          ),
+                                                        );
+                                                        return;
+                                                      }
+
+                                                      await repo.updateProfile(
+                                                        firstName:
+                                                            firstNameController
+                                                                .text
+                                                                .trim(),
+                                                        lastName:
+                                                            lastNameController
+                                                                .text
+                                                                .trim(),
+                                                        university:
+                                                            universityNameController
+                                                                .text
+                                                                .trim(),
+                                                      );
+
+                                                      Navigator.pop(context);
+
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                            "Profile updated successfully",
+                                                          ),
+                                                        ),
+                                                      );
+
+                                                      await getUser();
+
+                                                      // 🔥 clear
+                                                      firstNameController
+                                                          .clear();
+                                                      lastNameController
+                                                          .clear();
+                                                      universityNameController
+                                                          .clear();
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              child: Icon(
+                                CupertinoIcons.square_pencil,
+                                size: 22,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Container(
+                      margin: EdgeInsets.only(top: 100),
+                      padding: EdgeInsets.fromLTRB(16, 50, 16, 20),
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(24),
+                          bottomRight: Radius.circular(24),
+                        ),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black12, blurRadius: 10),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "${user!.firstName} ${user!.lastName}",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 22,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            user!.university ?? "",
+                            style: TextStyle(color: Colors.grey, fontSize: 17),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    Positioned(
+                      top: 60,
+                      child: CircleAvatar(
+                        radius: 42,
+                        backgroundColor: Colors.grey.shade200,
+                        child: CircleAvatar(
+                          radius: 40,
+                          backgroundColor: Colors.white,
+                          child: Text(
+                            user!.firstName.isNotEmpty
+                                ? user!.firstName[0].toUpperCase()
+                                : "",
+                            style: TextStyle(
+                              fontSize: 38,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: 15),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      height: 70,
+                      width: 100,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CustomText(
+                              text: skills.length.toString(),
+                              color: AppColors.primary,
+                              weight: FontWeight.bold,
+                              size: 24,
+                            ),
+                            CustomText(
+                              text: 'Skills',
+                              color: Colors.grey,
+                              weight: FontWeight.w400,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    Container(
+                      height: 70,
+                      width: 100,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CustomText(
+                              text: experiences.length.toString(),
+                              color: AppColors.primary,
+                              weight: FontWeight.bold,
+                              size: 24,
+                            ),
+                            CustomText(
+                              text: 'Experience',
+                              color: Colors.grey,
+                              weight: FontWeight.w400,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    Container(
+                      height: 70,
+                      width: 100,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CustomText(
+                              text: projects.length.toString(),
+                              color: AppColors.primary,
+                              weight: FontWeight.bold,
+                              size: 24,
+                            ),
+                            CustomText(
+                              text: 'Projects',
+                              color: Colors.grey,
+                              weight: FontWeight.w400,
+                              size: 16,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 25,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            CustomText(
+                              text: 'Skills',
+                              color: AppColors.primary,
+                              weight: FontWeight.w700,
+                              size: 24,
+                            ),
+
+                            // CustomText(
+                            //   text: '</>',
+                            //   color: Colors.grey,
+                            //   weight: FontWeight.bold,
+                            //   size: 20,
+                            // ),
+                            GestureDetector(
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return Dialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(16),
+                                      ),
+                                      child: Container(
+                                        width: 400,
+                                        height: 250,
+
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 22,
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+
+                                            children: [
+                                              CustomText(
+                                                text: 'Add Skill',
+                                                color: AppColors.primary,
+                                                weight: FontWeight.bold,
+                                                size: 23,
+                                              ),
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Skill Name',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'Skill Name',
+                                                    isPassword: false,
+                                                    controller:
+                                                        skillNameController,
+                                                    validatorText:
+                                                        'Skill Name is required',
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 25),
+
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  CustomButAddS(
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                    },
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Cancel',
+                                                    colorText:
+                                                        AppColors.primary,
+                                                  ),
+
+                                                  CustomButAddS(
+                                                    backgroundColor:
+                                                        AppColors.primary,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Add',
+                                                    colorText: Colors.white,
+                                                    onTap: () async {
+                                                      if (skillNameController
+                                                          .text
+                                                          .isNotEmpty) {
+                                                        await repo.addSkills([
+                                                          SkillModel(
+                                                            skillId: 0,
+                                                            skillName:
+                                                                skillNameController
+                                                                    .text,
+                                                          ),
+                                                        ]);
+
+                                                        Navigator.pop(context);
+
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                              "Skill added successfully",
+                                                            ),
+                                                          ),
+                                                        );
+
+                                                        skillNameController
+                                                            .clear();
+
+                                                        await getSkills();
+                                                      }
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+
+                              child: Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.08),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.add,
+                                    color: Color(0xff5859D0),
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 10),
+                        Container(
+                          height: 1,
+                          width: double.infinity,
+                          color: Colors.grey.shade300,
+                        ),
+                        SizedBox(height: 15),
+
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: skills.isEmpty
+                              ? Center(child: Text("No skills added"))
+                              : Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: skills.map((skill) {
+                                    return GestureDetector(
+                                      onTap: () {
+                                        skillNameController.text =
+                                            skill.skillName;
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return Dialog(
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      16,
+                                                    ),
+                                              ),
+                                              child: Container(
+                                                width: 400,
+                                                height: 250,
+
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                ),
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 16,
+                                                        vertical: 22,
+                                                      ),
+                                                  child: Column(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+
+                                                    children: [
+                                                      CustomText(
+                                                        text: 'Edit Skill',
+                                                        color:
+                                                            AppColors.primary,
+                                                        weight: FontWeight.bold,
+                                                        size: 23,
+                                                      ),
+                                                      SizedBox(height: 15),
+
+                                                      Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          CustomText(
+                                                            text: 'Skill Name',
+                                                            color: Colors.black,
+                                                            weight:
+                                                                FontWeight.w500,
+                                                            size: 18,
+                                                          ),
+                                                          CustomTextformfield(
+                                                            hint: 'Skill Name',
+                                                            isPassword: false,
+                                                            controller:
+                                                                skillNameController,
+                                                            validatorText:
+                                                                'Skill Name is required',
+                                                          ),
+                                                        ],
+                                                      ),
+
+                                                      SizedBox(height: 25),
+
+                                                      Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          CustomButAddS(
+                                                            onTap: () {
+                                                              Navigator.pop(
+                                                                context,
+                                                              );
+                                                            },
+                                                            backgroundColor:
+                                                                Colors.white,
+                                                            colorBorder:
+                                                                AppColors
+                                                                    .primary,
+                                                            Text: 'Cancel',
+                                                            colorText: AppColors
+                                                                .primary,
+                                                          ),
+                                                          CustomButAddS(
+                                                            backgroundColor:
+                                                                AppColors
+                                                                    .primary,
+                                                            colorBorder:
+                                                                AppColors
+                                                                    .primary,
+                                                            Text: 'Delete',
+                                                            colorText:
+                                                                Colors.white,
+                                                            onTap: () {
+                                                              showDialog(
+                                                                context:
+                                                                    context,
+                                                                builder: (_) => AlertDialog(
+                                                                  title: Text(
+                                                                    "Confirm Delete",
+                                                                    style: TextStyle(
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500,
+                                                                    ),
+                                                                  ),
+                                                                  content: Text(
+                                                                    "Are you sure you want to delete this skill?",
+                                                                    style: TextStyle(
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500,
+                                                                    ),
+                                                                  ),
+                                                                  actions: [
+                                                                    TextButton(
+                                                                      onPressed: () =>
+                                                                          Navigator.pop(
+                                                                            context,
+                                                                          ),
+                                                                      child: Text(
+                                                                        "Cancel",
+                                                                      ),
+                                                                    ),
+                                                                    TextButton(
+                                                                      onPressed: () async {
+                                                                        await repo.deleteSkill(
+                                                                          skill
+                                                                              .skillId!,
+                                                                        );
+
+                                                                        ScaffoldMessenger.of(
+                                                                          context,
+                                                                        ).showSnackBar(
+                                                                          SnackBar(
+                                                                            content: Text(
+                                                                              "Deleted successfully",
+                                                                            ),
+                                                                          ),
+                                                                        );
+
+                                                                        Navigator.pop(
+                                                                          context,
+                                                                        ); // confirm
+                                                                        Navigator.pop(
+                                                                          context,
+                                                                        ); // dialog
+
+                                                                        skillNameController
+                                                                            .clear();
+
+                                                                        await getSkills();
+                                                                      },
+                                                                      child: Text(
+                                                                        "Delete",
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              );
+                                                            },
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        );
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Color(
+                                            0xff5845D0,
+                                          ).withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          skill.skillName,
+                                          style: TextStyle(
+                                            color: Color(0xff5845D0),
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 15,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 10),
+
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 25,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            CustomText(
+                              text: 'Experience',
+                              color: AppColors.primary,
+                              weight: FontWeight.w700,
+                              size: 24,
+                            ),
+
+                            // Icon(
+                            //   CupertinoIcons.briefcase,
+                            //   size: 26,
+                            //   color: Colors.grey,
+                            // ),
+                            GestureDetector(
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return Dialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(16),
+                                      ),
+                                      child: Container(
+                                        width: 400,
+                                        height: 650,
+
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 22,
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+
+                                            children: [
+                                              CustomText(
+                                                text: 'Add Experience',
+                                                color: AppColors.primary,
+                                                weight: FontWeight.bold,
+                                                size: 23,
+                                              ),
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Job Title',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'Job title',
+                                                    isPassword: false,
+                                                    controller:
+                                                        jobTitleController,
+                                                    validatorText:
+                                                        'Job Title is required',
+
+                                                    maxLine: 1,
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Organization',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'Organization',
+                                                    isPassword: false,
+                                                    controller:
+                                                        organizationController,
+                                                    validatorText:
+                                                        'Organization Name is required',
+
+                                                    maxLine: 1,
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Start date',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomDateTextformfield(
+                                                    hint: 'Select date',
+                                                    controller:
+                                                        startDateController,
+                                                    validatorText:
+                                                        'Start Date is required',
+                                                    onDateSelected: (date) {
+                                                      startDateIso = date
+                                                          .toIso8601String();
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'End date',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomDateTextformfield(
+                                                    hint: 'Select date',
+                                                    controller:
+                                                        endDateController,
+                                                    validatorText:
+                                                        'End Date is required',
+
+                                                    onDateSelected: (date) {
+                                                      endDateIso = date
+                                                          .toIso8601String();
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Description',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint:
+                                                        'enter your experience description ...',
+                                                    isPassword: false,
+                                                    controller:
+                                                        descriptionController,
+                                                    validatorText:
+                                                        'Description is required',
+                                                    maxLine: 4,
+                                                    sizeBorder: 14,
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 25),
+
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  CustomButAddS(
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                    },
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Cancel',
+                                                    colorText:
+                                                        AppColors.primary,
+                                                  ),
+
+                                                  CustomButAddS(
+                                                    backgroundColor:
+                                                        AppColors.primary,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Add',
+                                                    colorText: Colors.white,
+
+                                                    onTap: () async {
+                                                      if (jobTitleController
+                                                              .text
+                                                              .isNotEmpty &&
+                                                          organizationController
+                                                              .text
+                                                              .isNotEmpty &&
+                                                          startDateController
+                                                              .text
+                                                              .isNotEmpty &&
+                                                          endDateController
+                                                              .text
+                                                              .isNotEmpty &&
+                                                          descriptionController
+                                                              .text
+                                                              .isNotEmpty) {
+                                                        await repo.addExperiences([
+                                                          ExperienceModel(
+                                                            0,
+                                                            jobTitleController
+                                                                .text,
+                                                            organizationController
+                                                                .text,
+                                                            startDateIso ?? "",
+                                                            endDateIso ?? "",
+                                                            descriptionController
+                                                                .text,
+                                                          ),
+                                                        ]);
+
+                                                        Navigator.pop(context);
+
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                              "Experience added successfully",
+                                                            ),
+                                                          ),
+                                                        );
+
+                                                        jobTitleController
+                                                            .clear();
+                                                        organizationController
+                                                            .clear();
+                                                        startDateController
+                                                            .clear();
+                                                        endDateController
+                                                            .clear();
+                                                        descriptionController
+                                                            .clear();
+
+                                                        await getExperiences();
+                                                      }
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.08),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.add,
+                                    color: Color(0xff5859D0),
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 10),
+                        Container(
+                          height: 1,
+                          width: double.infinity,
+                          color: Colors.grey.shade300,
+                        ),
+                        SizedBox(height: 15),
+
+                        experiences.isEmpty
+                            ? Center(child: Text("No experiences added"))
+                            : ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount: experiences.length,
+                                itemBuilder: (context, index) {
+                                  final exp = experiences[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+
+                                        border: Border.all(
+                                          color: Colors.grey.shade300,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 10,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Expanded(
+                                                  child: CustomText(
+                                                    text: exp.jobTitle,
+                                                    color: Colors.black,
+                                                    weight: FontWeight.bold,
+                                                    size: 18,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                //////////
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    jobTitleController.text =
+                                                        exp.jobTitle;
+                                                    organizationController
+                                                            .text =
+                                                        exp.organization;
+                                                    descriptionController.text =
+                                                        exp.description;
+
+                                                    startDateController.text =
+                                                        formatDate(
+                                                          exp.startDate,
+                                                        );
+                                                    endDateController.text =
+                                                        formatDate(exp.endDate);
+
+                                                    startDateIso =
+                                                        exp.startDate;
+                                                    endDateIso = exp.endDate;
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (context) {
+                                                        return Dialog(
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadiusGeometry.circular(
+                                                                  16,
+                                                                ),
+                                                          ),
+                                                          child: Container(
+                                                            width: 400,
+                                                            height: 650,
+
+                                                            decoration:
+                                                                BoxDecoration(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  borderRadius:
+                                                                      BorderRadius.circular(
+                                                                        16,
+                                                                      ),
+                                                                ),
+                                                            child: Padding(
+                                                              padding:
+                                                                  const EdgeInsets.symmetric(
+                                                                    horizontal:
+                                                                        16,
+                                                                    vertical:
+                                                                        22,
+                                                                  ),
+                                                              child: Column(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .start,
+
+                                                                children: [
+                                                                  CustomText(
+                                                                    text:
+                                                                        'Edit Experience',
+                                                                    color: AppColors
+                                                                        .primary,
+                                                                    weight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    size: 23,
+                                                                  ),
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'Job Title',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      CustomTextformfield(
+                                                                        hint:
+                                                                            'Job title',
+                                                                        isPassword:
+                                                                            false,
+                                                                        controller:
+                                                                            jobTitleController,
+                                                                        validatorText:
+                                                                            'Job Title is required',
+
+                                                                        maxLine:
+                                                                            1,
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'Organization',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      CustomTextformfield(
+                                                                        hint:
+                                                                            'Organization',
+                                                                        isPassword:
+                                                                            false,
+                                                                        controller:
+                                                                            organizationController,
+                                                                        validatorText:
+                                                                            'Organization Name is required',
+
+                                                                        maxLine:
+                                                                            1,
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'Start date',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      CustomDateTextformfield(
+                                                                        hint:
+                                                                            'Select date',
+                                                                        controller:
+                                                                            startDateController,
+                                                                        validatorText:
+                                                                            'Start Date is required',
+                                                                        onDateSelected: (date) {
+                                                                          startDateIso =
+                                                                              date.toIso8601String();
+                                                                        },
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'End date',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      CustomDateTextformfield(
+                                                                        hint:
+                                                                            'Select date',
+                                                                        controller:
+                                                                            endDateController,
+                                                                        validatorText:
+                                                                            'End Date is required',
+
+                                                                        onDateSelected: (date) {
+                                                                          endDateIso =
+                                                                              date.toIso8601String();
+                                                                        },
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'Description',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      CustomTextformfield(
+                                                                        hint:
+                                                                            'enter your experience description ...',
+                                                                        isPassword:
+                                                                            false,
+                                                                        controller:
+                                                                            descriptionController,
+                                                                        validatorText:
+                                                                            'Description is required',
+                                                                        maxLine:
+                                                                            4,
+                                                                        sizeBorder:
+                                                                            14,
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 25,
+                                                                  ),
+
+                                                                  Row(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
+                                                                    children: [
+                                                                      CustomButAddS(
+                                                                        backgroundColor:
+                                                                            Colors.white,
+                                                                        colorBorder:
+                                                                            AppColors.primary,
+                                                                        Text:
+                                                                            'Delete',
+                                                                        colorText:
+                                                                            AppColors.primary,
+                                                                        ////
+                                                                        onTap: () {
+                                                                          showDialog(
+                                                                            context:
+                                                                                context,
+                                                                            builder: (_) => AlertDialog(
+                                                                              title: Text(
+                                                                                "Confirm Delete",
+                                                                                style: TextStyle(
+                                                                                  fontWeight: FontWeight.w500,
+                                                                                ),
+                                                                              ),
+                                                                              content: Text(
+                                                                                "Are you sure you want to delete this experience?",
+                                                                                style: TextStyle(
+                                                                                  fontWeight: FontWeight.w500,
+                                                                                ),
+                                                                              ),
+                                                                              actions: [
+                                                                                TextButton(
+                                                                                  onPressed: () => Navigator.pop(
+                                                                                    context,
+                                                                                  ),
+                                                                                  child: Text(
+                                                                                    "Cancel",
+                                                                                  ),
+                                                                                ),
+                                                                                TextButton(
+                                                                                  onPressed: () async {
+                                                                                    await repo.deleteExperience(
+                                                                                      exp.id,
+                                                                                    );
+
+                                                                                    ScaffoldMessenger.of(
+                                                                                      context,
+                                                                                    ).showSnackBar(
+                                                                                      SnackBar(
+                                                                                        content: Text(
+                                                                                          "Deleted successfully",
+                                                                                        ),
+                                                                                      ),
+                                                                                    );
+
+                                                                                    Navigator.pop(
+                                                                                      context,
+                                                                                    ); // confirm
+                                                                                    Navigator.pop(
+                                                                                      context,
+                                                                                    ); // dialog
+
+                                                                                    // 🔥 clear
+                                                                                    jobTitleController.clear();
+                                                                                    organizationController.clear();
+                                                                                    startDateController.clear();
+                                                                                    endDateController.clear();
+                                                                                    descriptionController.clear();
+
+                                                                                    await getExperiences();
+                                                                                  },
+                                                                                  child: Text(
+                                                                                    "Delete",
+                                                                                  ),
+                                                                                ),
+                                                                              ],
+                                                                            ),
+                                                                          );
+                                                                        },
+                                                                      ),
+
+                                                                      CustomButAddS(
+                                                                        backgroundColor:
+                                                                            AppColors.primary,
+                                                                        colorBorder:
+                                                                            AppColors.primary,
+                                                                        Text:
+                                                                            'Update',
+                                                                        colorText:
+                                                                            Colors.white,
+                                                                        onTap: () async {
+                                                                          await repo.updateExperience(
+                                                                            exp.id,
+                                                                            ExperienceModel(
+                                                                              exp.id,
+                                                                              jobTitleController.text,
+                                                                              organizationController.text,
+                                                                              startDateIso ??
+                                                                                  "",
+                                                                              endDateIso ??
+                                                                                  "",
+                                                                              descriptionController.text,
+                                                                            ),
+                                                                          );
+
+                                                                          Navigator.pop(
+                                                                            context,
+                                                                          );
+
+                                                                          ScaffoldMessenger.of(
+                                                                            context,
+                                                                          ).showSnackBar(
+                                                                            SnackBar(
+                                                                              content: Text(
+                                                                                "Updated successfully",
+                                                                              ),
+                                                                            ),
+                                                                          );
+
+                                                                          await getExperiences();
+                                                                        },
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 10,
+                                                        ),
+                                                    child: Icon(
+                                                      CupertinoIcons
+                                                          .square_pencil,
+                                                      size: 22,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            CustomText(
+                                              text: exp.organization,
+                                              color: Colors.black,
+                                              weight: FontWeight.w500,
+                                              size: 14,
+                                            ),
+                                            CustomText(
+                                              text:
+                                                  "${formatDate(exp.startDate)} - ${formatDate(exp.endDate)}",
+                                              color: Colors.black,
+                                              weight: FontWeight.w500,
+                                              size: 14,
+                                            ),
+                                            SizedBox(height: 5),
+                                            CustomText(
+                                              text: exp.description,
+                                              color: Colors.grey.shade600,
+                                              weight: FontWeight.w500,
+                                              size: 14,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 10),
+
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                ///
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 25,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            CustomText(
+                              text: 'Projects',
+                              color: AppColors.primary,
+                              weight: FontWeight.w700,
+                              size: 24,
+                            ),
+
+                            // Icon(
+                            //   Icons.folder_special_outlined,
+                            //   size: 28,
+                            //   color: Colors.grey,
+                            // ),
+                            GestureDetector(
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return Dialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(16),
+                                      ),
+                                      child: Container(
+                                        width: 400,
+                                        height: 650,
+
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 22,
+                                          ),
+                                          child: SingleChildScrollView(
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+
+                                              children: [
+                                                CustomText(
+                                                  text: 'Add Project',
+                                                  color: AppColors.primary,
+                                                  weight: FontWeight.bold,
+                                                  size: 23,
+                                                ),
+                                                SizedBox(height: 15),
+
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Project Title',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'Project Title',
+                                                      isPassword: false,
+                                                      controller:
+                                                          projectTitleController,
+                                                      validatorText:
+                                                          'Job Title is required',
+
+                                                      maxLine: 1,
+                                                    ),
+                                                  ],
+                                                ),
+
+                                                SizedBox(height: 15),
+
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Project URL',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'Enter URL',
+                                                      isPassword: false,
+                                                      controller:
+                                                          projectURLController,
+                                                      validatorText:
+                                                          'Organization Name is required',
+
+                                                      maxLine: 1,
+                                                    ),
+                                                  ],
+                                                ),
+
+                                                SizedBox(height: 15),
+
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Start date',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomDateTextformfield(
+                                                      hint: 'DD/MM/YYYY',
+                                                      controller:
+                                                          startDateProController,
+                                                      validatorText:
+                                                          'Start Date is required',
+
+                                                      onDateSelected: (date) {
+                                                        startDateProIso = date
+                                                            .toIso8601String();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+
+                                                SizedBox(height: 15),
+
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'End date',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomDateTextformfield(
+                                                      hint: 'DD/MM/YYYY',
+                                                      controller:
+                                                          endDateProController,
+                                                      validatorText:
+                                                          'End Date is required',
+
+                                                      onDateSelected: (date) {
+                                                        endDateProIso = date
+                                                            .toIso8601String();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+
+                                                SizedBox(height: 15),
+
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Technologies',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint:
+                                                          'Add technologies separated by commas',
+                                                      isPassword: false,
+                                                      controller:
+                                                          technologiesController,
+                                                      validatorText:
+                                                          'Technologies is required',
+                                                    ),
+                                                  ],
+                                                ),
+
+                                                SizedBox(height: 15),
+
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Description',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint:
+                                                          'enter your project description...',
+                                                      isPassword: false,
+                                                      controller:
+                                                          descriptionProController,
+                                                      validatorText:
+                                                          'Description is required',
+                                                      maxLine: 4,
+                                                      sizeBorder: 14,
+                                                    ),
+                                                  ],
+                                                ),
+                                                SizedBox(height: 25),
+
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    CustomButAddS(
+                                                      onTap: () {
+                                                        Navigator.pop(context);
+                                                      },
+                                                      backgroundColor:
+                                                          Colors.white,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Cancel',
+                                                      colorText:
+                                                          AppColors.primary,
+                                                    ),
+
+                                                    CustomButAddS(
+                                                      backgroundColor:
+                                                          AppColors.primary,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Add',
+                                                      colorText: Colors.white,
+
+                                                      onTap: () async {
+                                                        if (projectTitleController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            projectURLController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            startDateProController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            endDateProController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            technologiesController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            descriptionProController
+                                                                .text
+                                                                .isNotEmpty) {
+                                                          await repo.addProjects([
+                                                            ProjectsModel(
+                                                              0,
+                                                              projectTitleController
+                                                                  .text,
+                                                              projectURLController
+                                                                  .text,
+                                                              technologiesController
+                                                                  .text,
+                                                              startDateProIso ??
+                                                                  "",
+                                                              endDateProIso ??
+                                                                  "",
+                                                              descriptionProController
+                                                                  .text,
+                                                            ),
+                                                          ]);
+
+                                                          Navigator.pop(
+                                                            context,
+                                                          );
+
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                "Project added successfully",
+                                                              ),
+                                                            ),
+                                                          );
+
+                                                          projectTitleController
+                                                              .clear();
+                                                          projectURLController
+                                                              .clear();
+                                                          technologiesController
+                                                              .clear();
+                                                          startDateProController
+                                                              .clear();
+                                                          endDateProController
+                                                              .clear();
+                                                          descriptionProController
+                                                              .clear();
+
+                                                          await getProjects();
+                                                        }
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.08),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.add,
+                                    color: Color(0xff5859D0),
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 10),
+                        Container(
+                          height: 1,
+                          width: double.infinity,
+                          color: Colors.grey.shade300,
+                        ),
+                        SizedBox(height: 15),
+
+                        projects.isEmpty
+                            ? Center(child: Text("No projects added"))
+                            : ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount: projects.length,
+                                itemBuilder: (context, index) {
+                                  final project = projects[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+
+                                        border: Border.all(
+                                          color: Colors.grey.shade300,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 10,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Expanded(
+                                                  child: CustomText(
+                                                    text: project.projectTitle,
+                                                    color: Colors.black,
+                                                    weight: FontWeight.bold,
+                                                    size: 18,
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    projectTitleController
+                                                            .text =
+                                                        project.projectTitle;
+                                                    projectURLController.text =
+                                                        project.projectURL;
+                                                    technologiesController
+                                                            .text =
+                                                        project.technologies;
+                                                    descriptionProController
+                                                            .text =
+                                                        project.description;
+
+                                                    startDateProController
+                                                        .text = formatDate(
+                                                      project.startDate,
+                                                    );
+                                                    endDateProController.text =
+                                                        formatDate(
+                                                          project.endDate,
+                                                        );
+
+                                                    startDateProIso =
+                                                        project.startDate;
+                                                    endDateProIso =
+                                                        project.endDate;
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (context) {
+                                                        return Dialog(
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadiusGeometry.circular(
+                                                                  16,
+                                                                ),
+                                                          ),
+                                                          child: Container(
+                                                            width: 400,
+                                                            height: 650,
+
+                                                            decoration:
+                                                                BoxDecoration(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  borderRadius:
+                                                                      BorderRadius.circular(
+                                                                        16,
+                                                                      ),
+                                                                ),
+                                                            child: Padding(
+                                                              padding:
+                                                                  const EdgeInsets.symmetric(
+                                                                    horizontal:
+                                                                        16,
+                                                                    vertical:
+                                                                        22,
+                                                                  ),
+                                                              child: SingleChildScrollView(
+                                                                child: Column(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .start,
+
+                                                                  children: [
+                                                                    CustomText(
+                                                                      text:
+                                                                          'Edit Project',
+                                                                      color: AppColors
+                                                                          .primary,
+                                                                      weight: FontWeight
+                                                                          .bold,
+                                                                      size: 23,
+                                                                    ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Project Title',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'Project Title',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              projectTitleController,
+                                                                          validatorText:
+                                                                              'Job Title is required',
+
+                                                                          maxLine:
+                                                                              1,
+                                                                        ),
+                                                                      ],
+                                                                    ),
+
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Project URL',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'Enter URL',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              projectURLController,
+                                                                          validatorText:
+                                                                              'Organization Name is required',
+
+                                                                          maxLine:
+                                                                              1,
+                                                                        ),
+                                                                      ],
+                                                                    ),
+
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Start date',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomDateTextformfield(
+                                                                          hint:
+                                                                              'DD/MM/YYYY',
+                                                                          controller:
+                                                                              startDateProController,
+                                                                          validatorText:
+                                                                              'Start Date is required',
+
+                                                                          onDateSelected:
+                                                                              (
+                                                                                date,
+                                                                              ) {
+                                                                                startDateProIso = date.toIso8601String();
+                                                                              },
+                                                                        ),
+                                                                      ],
+                                                                    ),
+
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'End date',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomDateTextformfield(
+                                                                          hint:
+                                                                              'DD/MM/YYYY',
+                                                                          controller:
+                                                                              endDateProController,
+                                                                          validatorText:
+                                                                              'End Date is required',
+
+                                                                          onDateSelected:
+                                                                              (
+                                                                                date,
+                                                                              ) {
+                                                                                endDateProIso = date.toIso8601String();
+                                                                              },
+                                                                        ),
+                                                                      ],
+                                                                    ),
+
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Technologies',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'Add technologies separated by commas',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              technologiesController,
+                                                                          validatorText:
+                                                                              'Technologies is required',
+                                                                        ),
+                                                                      ],
+                                                                    ),
+
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Description',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'enter your project description...',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              descriptionProController,
+                                                                          validatorText:
+                                                                              'Description is required',
+                                                                          maxLine:
+                                                                              4,
+                                                                          sizeBorder:
+                                                                              14,
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          25,
+                                                                    ),
+
+                                                                    Row(
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .spaceBetween,
+                                                                      children: [
+                                                                        CustomButAddS(
+                                                                          backgroundColor:
+                                                                              Colors.white,
+                                                                          colorBorder:
+                                                                              AppColors.primary,
+                                                                          Text:
+                                                                              'Delete',
+                                                                          colorText:
+                                                                              AppColors.primary,
+                                                                          onTap: () {
+                                                                            showDialog(
+                                                                              context: context,
+                                                                              builder:
+                                                                                  (
+                                                                                    _,
+                                                                                  ) => AlertDialog(
+                                                                                    title: Text(
+                                                                                      "Confirm Delete",
+                                                                                      style: TextStyle(
+                                                                                        fontWeight: FontWeight.w500,
+                                                                                      ),
+                                                                                    ),
+                                                                                    content: Text(
+                                                                                      "Are you sure you want to delete this project?",
+                                                                                      style: TextStyle(
+                                                                                        fontWeight: FontWeight.w500,
+                                                                                      ),
+                                                                                    ),
+                                                                                    actions: [
+                                                                                      TextButton(
+                                                                                        onPressed: () => Navigator.pop(
+                                                                                          context,
+                                                                                        ),
+                                                                                        child: Text(
+                                                                                          "Cancel",
+                                                                                        ),
+                                                                                      ),
+                                                                                      TextButton(
+                                                                                        onPressed: () async {
+                                                                                          await repo.deleteProject(
+                                                                                            project.id,
+                                                                                          );
+
+                                                                                          ScaffoldMessenger.of(
+                                                                                            context,
+                                                                                          ).showSnackBar(
+                                                                                            SnackBar(
+                                                                                              content: Text(
+                                                                                                "Deleted successfully",
+                                                                                              ),
+                                                                                            ),
+                                                                                          );
+
+                                                                                          Navigator.pop(
+                                                                                            context,
+                                                                                          );
+                                                                                          Navigator.pop(
+                                                                                            context,
+                                                                                          );
+
+                                                                                          projectTitleController.clear();
+                                                                                          projectURLController.clear();
+                                                                                          technologiesController.clear();
+                                                                                          startDateProController.clear();
+                                                                                          endDateProController.clear();
+                                                                                          descriptionProController.clear();
+
+                                                                                          await getProjects();
+                                                                                        },
+                                                                                        child: Text(
+                                                                                          "Delete",
+                                                                                        ),
+                                                                                      ),
+                                                                                    ],
+                                                                                  ),
+                                                                            );
+                                                                          },
+                                                                        ),
+
+                                                                        CustomButAddS(
+                                                                          backgroundColor:
+                                                                              AppColors.primary,
+                                                                          colorBorder:
+                                                                              AppColors.primary,
+                                                                          Text:
+                                                                              'Update',
+                                                                          colorText:
+                                                                              Colors.white,
+
+                                                                          onTap: () async {
+                                                                            await repo.updateProject(
+                                                                              project.id,
+                                                                              ProjectsModel(
+                                                                                project.id,
+                                                                                projectTitleController.text,
+                                                                                projectURLController.text,
+                                                                                technologiesController.text,
+                                                                                startDateProIso ??
+                                                                                    "",
+                                                                                endDateProIso ??
+                                                                                    "",
+                                                                                descriptionProController.text,
+                                                                              ),
+                                                                            );
+
+                                                                            Navigator.pop(
+                                                                              context,
+                                                                            );
+
+                                                                            ScaffoldMessenger.of(
+                                                                              context,
+                                                                            ).showSnackBar(
+                                                                              SnackBar(
+                                                                                content: Text(
+                                                                                  "Updated successfully",
+                                                                                ),
+                                                                              ),
+                                                                            );
+
+                                                                            projectTitleController.clear();
+                                                                            projectURLController.clear();
+                                                                            technologiesController.clear();
+                                                                            startDateProController.clear();
+                                                                            endDateProController.clear();
+                                                                            descriptionProController.clear();
+
+                                                                            await getProjects();
+                                                                          },
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                          left: 10,
+                                                        ),
+                                                    child: Icon(
+                                                      CupertinoIcons
+                                                          .square_pencil,
+                                                      size: 22,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            CustomText(
+                                              text: project.projectURL,
+                                              color: Colors.black,
+                                              weight: FontWeight.w500,
+                                              size: 14,
+                                            ),
+                                            CustomText(
+                                              text:
+                                                  "${formatDate(project.startDate)} - ${formatDate(project.endDate)}",
+                                              color: Colors.black,
+                                              weight: FontWeight.w500,
+                                              size: 14,
+                                            ),
+                                            SizedBox(height: 5),
+                                            CustomText(
+                                              text: project.description,
+                                              color: Colors.grey.shade600,
+                                              weight: FontWeight.w500,
+                                              size: 14,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 10),
+
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 25,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            CustomText(
+                              text: 'Communication Links',
+                              color: AppColors.primary,
+                              weight: FontWeight.w700,
+                              size: 24,
+                            ),
+
+                            // Icon(
+                            //   CupertinoIcons.link,
+                            //   size: 26,
+                            //   color: Colors.grey,
+                            // ),
+
+                            GestureDetector(
+                              onTap: (){
+                                
+                              selectedCategory = null;
+                              urlController.clear();
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return Dialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadiusGeometry.circular(16),
+                                    ),
+                                    child: Container(
+                                      width: 400,
+                                      height: 320,
+
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 16,
+                                          vertical: 22,
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+
+                                          children: [
+                                            CustomText(
+                                              text: 'Add Link',
+                                              color: AppColors.primary,
+                                              weight: FontWeight.bold,
+                                              size: 23,
+                                            ),
+                                            SizedBox(height: 15),
+
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                CustomText(
+                                                  text: 'Category',
+                                                  color: Colors.black,
+                                                  weight: FontWeight.w500,
+                                                  size: 18,
+                                                ),
+                                                DropdownButtonFormField<String>(
+                                                  value:
+                                                      [
+                                                        "GITHUB",
+                                                        "LINKEDIN",
+                                                        "BEHANCE",
+                                                        "DRIBBBLE",
+                                                        "PORTFOLIO",
+                                                        "MEDIUM",
+                                                        "DISCORD",
+                                                        "STACKOVERFLOW",
+                                                        "GITLAB",
+                                                        "TWITTER",
+                                                        "FACEBOOK",
+                                                      ].contains(
+                                                        selectedCategory,
+                                                      )
+                                                      ? selectedCategory
+                                                      : null,
+                                                  hint: Text("Select Category"),
+                                                  items:
+                                                      [
+                                                        "GITHUB",
+                                                        "LINKEDIN",
+                                                        "BEHANCE",
+                                                        "DRIBBBLE",
+                                                        "PORTFOLIO",
+                                                        "MEDIUM",
+                                                        "DISCORD",
+                                                        "STACKOVERFLOW",
+                                                        "GITLAB",
+                                                        "TWITTER",
+                                                        "FACEBOOK",
+                                                      ].map((item) {
+                                                        return DropdownMenuItem(
+                                                          value: item,
+                                                          child: Text(
+                                                            item[0] +
+                                                                item
+                                                                    .substring(
+                                                                      1,
+                                                                    )
+                                                                    .toLowerCase(),
+                                                          ),
+                                                        );
+                                                      }).toList(),
+                                                  onChanged: (value) {
+                                                    setState(() {
+                                                      selectedCategory = value;
+                                                    });
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+
+                                            SizedBox(height: 15),
+
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                CustomText(
+                                                  text: 'URL',
+                                                  color: Colors.black,
+                                                  weight: FontWeight.w500,
+                                                  size: 18,
+                                                ),
+                                                CustomTextformfield(
+                                                  hint: 'Enter URL',
+                                                  isPassword: false,
+                                                  controller: urlController,
+                                                  validatorText:
+                                                      'URL is required',
+                                                ),
+                                              ],
+                                            ),
+
+                                            SizedBox(height: 25),
+
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                CustomButAddS(
+                                                  onTap: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  backgroundColor: Colors.white,
+                                                  colorBorder:
+                                                      AppColors.primary,
+                                                  Text: 'Cancel',
+                                                  colorText: AppColors.primary,
+                                                ),
+
+                                                CustomButAddS(
+                                                  backgroundColor:
+                                                      AppColors.primary,
+                                                  colorBorder:
+                                                      AppColors.primary,
+                                                  Text: 'Add',
+                                                  colorText: Colors.white,
+                                                  onTap: () async {
+                                                    if (selectedCategory !=
+                                                            null &&
+                                                        urlController
+                                                            .text
+                                                            .isNotEmpty) {
+                                                      await repo.addLinks([
+                                                        LinkModel(
+                                                          0,
+                                                          selectedCategory ??
+                                                              "",
+                                                          urlController.text,
+                                                        ),
+                                                      ]);
+
+                                                      Navigator.pop(context);
+
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                            "Link added successfully",
+                                                          ),
+                                                        ),
+                                                      );
+
+                                                      urlController.clear();
+                                                      selectedCategory = null;
+
+                                                      await getLinks(); 
+                                                    }
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            
+                              },
+                              child: Container(
+                                height: 40,
+                                width: 40,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.6),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: Colors.grey.shade300),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.08),
+                                      blurRadius: 10,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.add,
+                                    color: Color(0xff5859D0),
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 10),
+
+                        Container(
+                          height: 1,
+                          width: double.infinity,
+                          color: Colors.grey.shade300,
+                        ),
+                        SizedBox(height: 15),
+
+                        links.isEmpty
+                            ? Center(child: Text("No links added"))
+                            : ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount: links.length,
+                                itemBuilder: (context, index) {
+                                  final link = links[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(16),
+
+                                        border: Border.all(
+                                          color: Colors.grey.shade300,
+                                          width: 1.5,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 10,
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                CustomText(
+                                                  text: link.category.isNotEmpty
+                                                      ? link.category[0] +
+                                                            link.category
+                                                                .substring(1)
+                                                                .toLowerCase()
+                                                      : "",
+                                                  color: Colors.black,
+                                                  weight: FontWeight.bold,
+                                                  size: 17,
+                                                ),
+                                                //************************************************ Edit  Communication Links
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    selectedCategory =
+                                                        link.category;
+                                                    urlController.text =
+                                                        link.url;
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (context) {
+                                                        return Dialog(
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadiusGeometry.circular(
+                                                                  16,
+                                                                ),
+                                                          ),
+                                                          child: Container(
+                                                            width: 400,
+                                                            height: 320,
+
+                                                            decoration:
+                                                                BoxDecoration(
+                                                                  color: Colors
+                                                                      .white,
+                                                                  borderRadius:
+                                                                      BorderRadius.circular(
+                                                                        16,
+                                                                      ),
+                                                                ),
+                                                            child: Padding(
+                                                              padding:
+                                                                  const EdgeInsets.symmetric(
+                                                                    horizontal:
+                                                                        16,
+                                                                    vertical:
+                                                                        22,
+                                                                  ),
+                                                              child: Column(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .start,
+
+                                                                children: [
+                                                                  CustomText(
+                                                                    text:
+                                                                        'Edit Link',
+                                                                    color: AppColors
+                                                                        .primary,
+                                                                    weight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    size: 23,
+                                                                  ),
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'Category',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      DropdownButtonFormField<
+                                                                        String
+                                                                      >(
+                                                                        value:
+                                                                            [
+                                                                              "GITHUB",
+                                                                              "LINKEDIN",
+                                                                              "BEHANCE",
+                                                                              "DRIBBBLE",
+                                                                              "PORTFOLIO",
+                                                                              "MEDIUM",
+                                                                              "DISCORD",
+                                                                              "STACKOVERFLOW",
+                                                                              "GITLAB",
+                                                                              "TWITTER",
+                                                                              "FACEBOOK",
+                                                                            ].contains(
+                                                                              selectedCategory,
+                                                                            )
+                                                                            ? selectedCategory
+                                                                            : null,
+                                                                        hint: Text(
+                                                                          "Select Category",
+                                                                        ),
+                                                                        items:
+                                                                            [
+                                                                              "GITHUB",
+                                                                              "LINKEDIN",
+                                                                              "BEHANCE",
+                                                                              "DRIBBBLE",
+                                                                              "PORTFOLIO",
+                                                                              "MEDIUM",
+                                                                              "DISCORD",
+                                                                              "STACKOVERFLOW",
+                                                                              "GITLAB",
+                                                                              "TWITTER",
+                                                                              "FACEBOOK",
+                                                                            ].map((
+                                                                              item,
+                                                                            ) {
+                                                                              return DropdownMenuItem(
+                                                                                value: item,
+                                                                                child: Text(
+                                                                                  item[0] +
+                                                                                      item
+                                                                                          .substring(
+                                                                                            1,
+                                                                                          )
+                                                                                          .toLowerCase(),
+                                                                                ),
+                                                                              );
+                                                                            }).toList(),
+                                                                        onChanged: (value) {
+                                                                          setState(
+                                                                            () {
+                                                                              selectedCategory = value;
+                                                                            },
+                                                                          );
+                                                                        },
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 15,
+                                                                  ),
+
+                                                                  Column(
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      CustomText(
+                                                                        text:
+                                                                            'URL',
+                                                                        color: Colors
+                                                                            .black,
+                                                                        weight:
+                                                                            FontWeight.w500,
+                                                                        size:
+                                                                            18,
+                                                                      ),
+                                                                      CustomTextformfield(
+                                                                        hint:
+                                                                            'Enter URL',
+                                                                        isPassword:
+                                                                            false,
+                                                                        controller:
+                                                                            urlController,
+                                                                        validatorText:
+                                                                            'URL is required',
+                                                                      ),
+                                                                    ],
+                                                                  ),
+
+                                                                  SizedBox(
+                                                                    height: 25,
+                                                                  ),
+
+                                                                  Row(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
+                                                                    children: [
+                                                                      CustomButAddS(
+                                                                        backgroundColor:
+                                                                            Colors.white,
+                                                                        colorBorder:
+                                                                            AppColors.primary,
+                                                                        Text:
+                                                                            'Delete',
+                                                                        colorText:
+                                                                            AppColors.primary,
+
+                                                                        onTap: () {
+                                                                          showDialog(
+                                                                            context:
+                                                                                context,
+                                                                            builder: (_) => AlertDialog(
+                                                                              title: Text(
+                                                                                "Confirm Delete",
+                                                                              ),
+                                                                              content: Text(
+                                                                                "Are you sure you want to delete this link?",
+                                                                              ),
+                                                                              actions: [
+                                                                                TextButton(
+                                                                                  onPressed: () => Navigator.pop(
+                                                                                    context,
+                                                                                  ),
+                                                                                  child: Text(
+                                                                                    "Cancel",
+                                                                                  ),
+                                                                                ),
+                                                                                TextButton(
+                                                                                  onPressed: () async {
+                                                                                    await repo.deleteLink(
+                                                                                      link.id!,
+                                                                                    );
+
+                                                                                    ScaffoldMessenger.of(
+                                                                                      context,
+                                                                                    ).showSnackBar(
+                                                                                      SnackBar(
+                                                                                        content: Text(
+                                                                                          "Deleted successfully",
+                                                                                        ),
+                                                                                      ),
+                                                                                    );
+
+                                                                                    Navigator.pop(
+                                                                                      context,
+                                                                                    ); // confirm
+                                                                                    Navigator.pop(
+                                                                                      context,
+                                                                                    ); // dialog
+
+                                                                                    urlController.clear();
+                                                                                    selectedCategory = null;
+
+                                                                                    await getLinks();
+                                                                                  },
+                                                                                  child: Text(
+                                                                                    "Delete",
+                                                                                  ),
+                                                                                ),
+                                                                              ],
+                                                                            ),
+                                                                          );
+                                                                        },
+                                                                      ),
+
+                                                                      CustomButAddS(
+                                                                        backgroundColor:
+                                                                            AppColors.primary,
+                                                                        colorBorder:
+                                                                            AppColors.primary,
+                                                                        Text:
+                                                                            'Update',
+                                                                        colorText:
+                                                                            Colors.white,
+
+                                                                        onTap: () async {
+                                                                          if (selectedCategory ==
+                                                                                  null ||
+                                                                              urlController.text.trim().isEmpty) {
+                                                                            ScaffoldMessenger.of(
+                                                                              context,
+                                                                            ).showSnackBar(
+                                                                              SnackBar(
+                                                                                content: Text(
+                                                                                  "Please fill all fields",
+                                                                                ),
+                                                                              ),
+                                                                            );
+                                                                            return;
+                                                                          }
+                                                                          ;
+
+                                                                          await repo.updateLink(
+                                                                            link.id!,
+                                                                            LinkModel(
+                                                                              link.id,
+                                                                              selectedCategory!,
+                                                                              urlController.text.trim(),
+                                                                            ),
+                                                                          );
+
+                                                                          Navigator.pop(
+                                                                            context,
+                                                                          );
+
+                                                                          ScaffoldMessenger.of(
+                                                                            context,
+                                                                          ).showSnackBar(
+                                                                            SnackBar(
+                                                                              content: Text(
+                                                                                "Updated successfully",
+                                                                              ),
+                                                                            ),
+                                                                          );
+
+                                                                          urlController
+                                                                              .clear();
+                                                                          selectedCategory =
+                                                                              null;
+
+                                                                          await getLinks();
+                                                                        },
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                  child: Icon(
+                                                    CupertinoIcons
+                                                        .square_pencil,
+                                                    size: 22,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            CustomText(
+                                              text: link.url,
+                                              color: Colors.black,
+                                              weight: FontWeight.w500,
+                                              size: 16,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+
+                        
+                      ],
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 20),
+
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (v) {
+                          return LoginView();
+                        },
+                      ),
+                    );
+                  },
+                  child: Container(
+                    height: 50,
+                    width: double.infinity,
+
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: CustomText(
+                        text: 'Log Out',
+                        color: Colors.white,
+                        weight: FontWeight.bold,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(height: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
