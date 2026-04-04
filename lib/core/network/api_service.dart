@@ -19,6 +19,20 @@ class ApiService {
       throw ApiExceptions.handleError(e);
     }
   }
+  //get file 
+  Future<dynamic> getFile(String endPoint) async {
+  try {
+    final response = await _dioClient.dio.get(
+      endPoint,
+      options: Options(
+        responseType: ResponseType.bytes,
+      ),
+    );
+    return response.data;
+  } on DioError catch (e) {
+    throw ApiExceptions.handleError(e);
+  }
+}
 
   //post
   Future<dynamic> post(String endPoint, dynamic body) async {

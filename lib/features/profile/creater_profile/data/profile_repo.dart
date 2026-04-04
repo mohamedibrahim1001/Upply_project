@@ -168,12 +168,34 @@ Future<Map<String, dynamic>> uploadResume(String filePath) async {
   });
 
   final response = await apiService.post(
-    '/user/me/resumes',
+    '/user/me/resume',
     formData,
   );
 
   return response;
 }
 
+//Last Resume
+Future<Map<String, dynamic>?> getLastResume() async {
+  try {
+    final response = await apiService.get('/user/me/resume/last');
+    return response;
+  } catch (e) {
+    return null;
+  }
+}
+
+//Delete Resume
+Future<void> deleteResume(int id) async {
+  await apiService.delete('/user/me/resume/$id');
+}
+//Download Resume
+Future<List<int>> downloadResume(int id) async {
+  final data = await apiService.getFile(
+    '/user/me/resume/download/$id',
+  );
+
+  return data;
+}
 
 }

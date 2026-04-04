@@ -1,5 +1,11 @@
+import 'dart:io';
+
+import 'package:dotted_border/dotted_border.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/auth/data/user_model.dart';
 import 'package:upply_app/features/auth/view/login_view.dart';
@@ -54,6 +60,10 @@ class _ProfileViewState extends State<ProfileView> {
   String? startDateProIso;
   String? endDateProIso;
   String? selectedCategory;
+
+  String? _fileName;
+  String? _filePath;
+  String? _createdAt;
 
   ProfileViewRepo viewRepo = ProfileViewRepo(); // GET
   ProfileRepo repo = ProfileRepo(); // POST
@@ -115,6 +125,68 @@ class _ProfileViewState extends State<ProfileView> {
     });
   }
 
+  Map<String, dynamic>? resume;
+  bool isLoading = true;
+
+  Future<void> loadResume() async {
+    final res = await repo.getLastResume();
+
+    setState(() {
+      resume = res;
+      isLoading = false;
+    });
+  }
+
+  Future<void> showDeleteDialog(BuildContext context) async {
+    final id = resume?['id'];
+
+    if (id == null) return;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: Text("Delete Resume"),
+          content: Text("Are you sure you want to delete your resume?"),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text("Cancel"),
+            ),
+
+            TextButton(
+              onPressed: () async {
+                final scaffold = ScaffoldMessenger.of(context);
+
+                Navigator.pop(context);
+
+                try {
+                  await repo.deleteResume(id);
+
+                  scaffold.showSnackBar(
+                    SnackBar(content: Text("Deleted successfully")),
+                  );
+
+                  await loadResume();
+                } catch (e) {
+                  scaffold.showSnackBar(
+                    SnackBar(content: Text("Delete failed")),
+                  );
+                }
+              },
+              child: Text("Delete", style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   //links
   List<LinkModel> links = [];
   Future<void> getLinks() async {
@@ -130,7 +202,7 @@ class _ProfileViewState extends State<ProfileView> {
   @override
   void initState() {
     super.initState();
-
+    loadResume();
     getUser();
     getSkills();
     getExperiences();
@@ -555,6 +627,322 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                   ],
+                ),
+                SizedBox(height: 10),
+
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(15),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 25,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            CustomText(
+                              text: 'Resume',
+                              color: AppColors.primary,
+                              weight: FontWeight.w700,
+                              size: 24,
+                            ),
+
+                            // Icon(
+                            //   CupertinoIcons.link,
+                            //   size: 26,
+                            //   color: Colors.grey,
+                            // ),
+                          ],
+                        ),
+
+                        SizedBox(height: 10),
+
+                        Container(
+                          height: 1,
+                          width: double.infinity,
+                          color: Colors.grey.shade300,
+                        ),
+                        SizedBox(height: 15),
+
+                        isLoading
+                            ? CircularProgressIndicator()
+                            : resume == null
+                            ? DottedBorder(
+                                borderType: BorderType.RRect,
+                                radius: Radius.circular(12),
+                                dashPattern: [6, 4],
+                                color: Colors.grey,
+                                strokeWidth: 2,
+                                child: Container(
+                                  height: 130,
+                                  width: double.infinity,
+                                  alignment: Alignment.center,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.upload_file,
+                                        size: 38,
+                                        color: Colors.grey,
+                                      ),
+
+                                      SizedBox(height: 5),
+                                      CustomText(
+                                        text: 'PDF only • Max 10 MB',
+                                        color: Colors.grey,
+                                        weight: FontWeight.w400,
+                                        size: 14,
+                                      ),
+                                      SizedBox(height: 8),
+                                      GestureDetector(
+                                        onTap: () async {
+                                          final file = await FilePicker.platform
+                                              .pickFiles(
+                                                type: FileType.custom,
+                                                allowedExtensions: ['pdf'],
+                                              );
+
+                                          if (file == null) return;
+
+                                          final path = file.files.single.path;
+
+                                          if (path == null) return;
+
+                                          setState(() {
+                                            _fileName = file.files.single.name;
+                                            _filePath = path;
+                                          });
+
+                                          try {
+                                            final res = await repo.uploadResume(
+                                              path,
+                                            );
+
+                                            setState(() {
+                                              _createdAt =
+                                                  res['createdAt'] ??
+                                                  DateTime.now()
+                                                      .toIso8601String();
+                                            });
+
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  "Uploaded successfully",
+                                                ),
+                                              ),
+                                            );
+
+                                            await loadResume();
+                                          } catch (e) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text("Upload failed"),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                        child: Container(
+                                          height: 35,
+                                          width: 160,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: CustomText(
+                                              text: 'Upload',
+                                              color: Colors.white,
+                                              weight: FontWeight.w600,
+                                              size: 17,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : Container(
+                                height: 65,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+
+                                  color: Colors.red.shade100,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 5,
+                                      ),
+                                      child: Image.asset(
+                                        'assets/images/logo/PDF.png',
+                                        width: 45,
+                                      ),
+                                    ),
+
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          CustomText(
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            text:
+                                                resume?['fileName'] ?? 'Resume',
+                                            color: Colors.black,
+                                            weight: FontWeight.bold,
+                                            size: 16,
+                                          ),
+
+                                          CustomText(
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            text: resume == null
+                                                ? 'PDF only • Max 10 MB'
+                                                : 'Resume uploaded',
+
+                                            color: Colors.grey.shade600,
+                                            weight: FontWeight.w500,
+                                            size: 12,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    SizedBox(width: 8),
+
+                                    PopupMenuButton<String>(
+                                      color: Colors.white,
+                                      onSelected: (value) async {
+                                        final id = resume?['id'];
+                                        if (id == null) return;
+
+                                        //View
+                                        if (value == 'view') {
+                                          try {
+                                            final bytes = await repo
+                                                .downloadResume(id);
+
+                                            final dir =
+                                                await getTemporaryDirectory();
+                                            final file = File(
+                                              '${dir.path}/resume.pdf',
+                                            );
+
+                                            await file.writeAsBytes(bytes);
+
+                                            OpenFile.open(file.path);
+                                          } catch (e) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  "Failed to open resume",
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        }
+
+                                        //Download
+                                        if (value == 'download') {
+                                          try {
+                                            final bytes = await repo
+                                                .downloadResume(id);
+
+                                            final dir = Directory(
+                                              '/storage/emulated/0/Download',
+                                            );
+                                            final file = File(
+                                              '${dir.path}/resume_$id.pdf',
+                                            );
+
+                                            await file.writeAsBytes(bytes);
+
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  "Downloaded to Downloads",
+                                                ),
+                                              ),
+                                            );
+                                          } catch (e) {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  "Download failed",
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        }
+
+                                        //Delete
+                                        if (value == 'delete') {
+                                          showDeleteDialog(context);
+                                        }
+                                      },
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem(
+                                          value: 'view',
+                                          child: Center(child: Text('View')),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'download',
+                                          child: Center(
+                                            child: Text('Download'),
+                                          ),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'delete',
+                                          child: Center(
+                                            child: Text(
+                                              'Delete',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                      ],
+                    ),
+                  ),
                 ),
 
                 SizedBox(height: 10),
@@ -2758,202 +3146,208 @@ class _ProfileViewState extends State<ProfileView> {
                             //   size: 26,
                             //   color: Colors.grey,
                             // ),
-
                             GestureDetector(
-                              onTap: (){
-                                
-                              selectedCategory = null;
-                              urlController.clear();
-                              showDialog(
-                                context: context,
-                                builder: (context) {
-                                  return Dialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadiusGeometry.circular(16),
-                                    ),
-                                    child: Container(
-                                      width: 400,
-                                      height: 320,
-
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16),
+                              onTap: () {
+                                selectedCategory = null;
+                                urlController.clear();
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return Dialog(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadiusGeometry.circular(16),
                                       ),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 22,
+                                      child: Container(
+                                        width: 400,
+                                        height: 320,
+
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
                                         ),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 22,
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
 
-                                          children: [
-                                            CustomText(
-                                              text: 'Add Link',
-                                              color: AppColors.primary,
-                                              weight: FontWeight.bold,
-                                              size: 23,
-                                            ),
-                                            SizedBox(height: 15),
+                                            children: [
+                                              CustomText(
+                                                text: 'Add Link',
+                                                color: AppColors.primary,
+                                                weight: FontWeight.bold,
+                                                size: 23,
+                                              ),
+                                              SizedBox(height: 15),
 
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                CustomText(
-                                                  text: 'Category',
-                                                  color: Colors.black,
-                                                  weight: FontWeight.w500,
-                                                  size: 18,
-                                                ),
-                                                DropdownButtonFormField<String>(
-                                                  value:
-                                                      [
-                                                        "GITHUB",
-                                                        "LINKEDIN",
-                                                        "BEHANCE",
-                                                        "DRIBBBLE",
-                                                        "PORTFOLIO",
-                                                        "MEDIUM",
-                                                        "DISCORD",
-                                                        "STACKOVERFLOW",
-                                                        "GITLAB",
-                                                        "TWITTER",
-                                                        "FACEBOOK",
-                                                      ].contains(
-                                                        selectedCategory,
-                                                      )
-                                                      ? selectedCategory
-                                                      : null,
-                                                  hint: Text("Select Category"),
-                                                  items:
-                                                      [
-                                                        "GITHUB",
-                                                        "LINKEDIN",
-                                                        "BEHANCE",
-                                                        "DRIBBBLE",
-                                                        "PORTFOLIO",
-                                                        "MEDIUM",
-                                                        "DISCORD",
-                                                        "STACKOVERFLOW",
-                                                        "GITLAB",
-                                                        "TWITTER",
-                                                        "FACEBOOK",
-                                                      ].map((item) {
-                                                        return DropdownMenuItem(
-                                                          value: item,
-                                                          child: Text(
-                                                            item[0] +
-                                                                item
-                                                                    .substring(
-                                                                      1,
-                                                                    )
-                                                                    .toLowerCase(),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'Category',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  DropdownButtonFormField<
+                                                    String
+                                                  >(
+                                                    value:
+                                                        [
+                                                          "GITHUB",
+                                                          "LINKEDIN",
+                                                          "BEHANCE",
+                                                          "DRIBBBLE",
+                                                          "PORTFOLIO",
+                                                          "MEDIUM",
+                                                          "DISCORD",
+                                                          "STACKOVERFLOW",
+                                                          "GITLAB",
+                                                          "TWITTER",
+                                                          "FACEBOOK",
+                                                        ].contains(
+                                                          selectedCategory,
+                                                        )
+                                                        ? selectedCategory
+                                                        : null,
+                                                    hint: Text(
+                                                      "Select Category",
+                                                    ),
+                                                    items:
+                                                        [
+                                                          "GITHUB",
+                                                          "LINKEDIN",
+                                                          "BEHANCE",
+                                                          "DRIBBBLE",
+                                                          "PORTFOLIO",
+                                                          "MEDIUM",
+                                                          "DISCORD",
+                                                          "STACKOVERFLOW",
+                                                          "GITLAB",
+                                                          "TWITTER",
+                                                          "FACEBOOK",
+                                                        ].map((item) {
+                                                          return DropdownMenuItem(
+                                                            value: item,
+                                                            child: Text(
+                                                              item[0] +
+                                                                  item
+                                                                      .substring(
+                                                                        1,
+                                                                      )
+                                                                      .toLowerCase(),
+                                                            ),
+                                                          );
+                                                        }).toList(),
+                                                    onChanged: (value) {
+                                                      setState(() {
+                                                        selectedCategory =
+                                                            value;
+                                                      });
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 15),
+
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  CustomText(
+                                                    text: 'URL',
+                                                    color: Colors.black,
+                                                    weight: FontWeight.w500,
+                                                    size: 18,
+                                                  ),
+                                                  CustomTextformfield(
+                                                    hint: 'Enter URL',
+                                                    isPassword: false,
+                                                    controller: urlController,
+                                                    validatorText:
+                                                        'URL is required',
+                                                  ),
+                                                ],
+                                              ),
+
+                                              SizedBox(height: 25),
+
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  CustomButAddS(
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                    },
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Cancel',
+                                                    colorText:
+                                                        AppColors.primary,
+                                                  ),
+
+                                                  CustomButAddS(
+                                                    backgroundColor:
+                                                        AppColors.primary,
+                                                    colorBorder:
+                                                        AppColors.primary,
+                                                    Text: 'Add',
+                                                    colorText: Colors.white,
+                                                    onTap: () async {
+                                                      if (selectedCategory !=
+                                                              null &&
+                                                          urlController
+                                                              .text
+                                                              .isNotEmpty) {
+                                                        await repo.addLinks([
+                                                          LinkModel(
+                                                            0,
+                                                            selectedCategory ??
+                                                                "",
+                                                            urlController.text,
+                                                          ),
+                                                        ]);
+
+                                                        Navigator.pop(context);
+
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                              "Link added successfully",
+                                                            ),
                                                           ),
                                                         );
-                                                      }).toList(),
-                                                  onChanged: (value) {
-                                                    setState(() {
-                                                      selectedCategory = value;
-                                                    });
-                                                  },
-                                                ),
-                                              ],
-                                            ),
 
-                                            SizedBox(height: 15),
+                                                        urlController.clear();
+                                                        selectedCategory = null;
 
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                CustomText(
-                                                  text: 'URL',
-                                                  color: Colors.black,
-                                                  weight: FontWeight.w500,
-                                                  size: 18,
-                                                ),
-                                                CustomTextformfield(
-                                                  hint: 'Enter URL',
-                                                  isPassword: false,
-                                                  controller: urlController,
-                                                  validatorText:
-                                                      'URL is required',
-                                                ),
-                                              ],
-                                            ),
-
-                                            SizedBox(height: 25),
-
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                CustomButAddS(
-                                                  onTap: () {
-                                                    Navigator.pop(context);
-                                                  },
-                                                  backgroundColor: Colors.white,
-                                                  colorBorder:
-                                                      AppColors.primary,
-                                                  Text: 'Cancel',
-                                                  colorText: AppColors.primary,
-                                                ),
-
-                                                CustomButAddS(
-                                                  backgroundColor:
-                                                      AppColors.primary,
-                                                  colorBorder:
-                                                      AppColors.primary,
-                                                  Text: 'Add',
-                                                  colorText: Colors.white,
-                                                  onTap: () async {
-                                                    if (selectedCategory !=
-                                                            null &&
-                                                        urlController
-                                                            .text
-                                                            .isNotEmpty) {
-                                                      await repo.addLinks([
-                                                        LinkModel(
-                                                          0,
-                                                          selectedCategory ??
-                                                              "",
-                                                          urlController.text,
-                                                        ),
-                                                      ]);
-
-                                                      Navigator.pop(context);
-
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        SnackBar(
-                                                          content: Text(
-                                                            "Link added successfully",
-                                                          ),
-                                                        ),
-                                                      );
-
-                                                      urlController.clear();
-                                                      selectedCategory = null;
-
-                                                      await getLinks(); 
-                                                    }
-                                                  },
-                                                ),
-                                              ],
-                                            ),
-                                          ],
+                                                        await getLinks();
+                                                      }
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              );
-                            
+                                    );
+                                  },
+                                );
                               },
                               child: Container(
                                 height: 40,
@@ -2961,7 +3355,9 @@ class _ProfileViewState extends State<ProfileView> {
                                 decoration: BoxDecoration(
                                   color: Colors.white.withOpacity(0.6),
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: Colors.grey.shade300),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
                                       color: Colors.black.withOpacity(0.08),
@@ -3372,8 +3768,6 @@ class _ProfileViewState extends State<ProfileView> {
                                   );
                                 },
                               ),
-
-                        
                       ],
                     ),
                   ),
