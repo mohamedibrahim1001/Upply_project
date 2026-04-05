@@ -2,9 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/home/job_details.dart/view/root_job_details.dart';
+import 'package:upply_app/features/saved_jobs/data/book_mark_Repo.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
-class JobCard extends StatelessWidget {
+class JobCard extends StatefulWidget {
   const JobCard({
     super.key,
     required this.title,
@@ -23,6 +24,15 @@ class JobCard extends StatelessWidget {
   final String model;
   final String createdDate;
   final int jobId;
+
+  @override
+  State<JobCard> createState() => _JobCardState();
+}
+
+class _JobCardState extends State<JobCard> {
+  bool isBookmarked = false;
+
+  final bookmarkRepo = BookmarkRepo();
 
   String formatDate(String date) {
     final parsed = DateTime.parse(date);
@@ -75,8 +85,8 @@ class JobCard extends StatelessWidget {
                           ),
                           child: Center(
                             child: CustomText(
-                              text: company.isNotEmpty
-                                  ? company[0].toUpperCase()
+                              text: widget.company.isNotEmpty
+                                  ? widget.company[0].toUpperCase()
                                   : '?',
                               color: Colors.black,
                               weight: FontWeight.bold,
@@ -91,7 +101,7 @@ class JobCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CustomText(
-                              text: title,
+                              text: widget.title,
                               color: Colors.black,
                               weight: FontWeight.bold,
                               size: 17,
@@ -107,7 +117,7 @@ class JobCard extends StatelessWidget {
                                   color: Colors.grey,
                                 ),
                                 CustomText(
-                                  text: company,
+                                  text: widget.company,
                                   color: Colors.grey,
                                   weight: FontWeight.w400,
                                   size: 15,
@@ -121,10 +131,24 @@ class JobCard extends StatelessWidget {
                   ),
                 ),
 
-                Icon(
-                  Icons.bookmark_outline,
-                  size: 30,
-                  color: AppColors.primary,
+                IconButton(
+                  onPressed: () async {
+                    if (isBookmarked) {
+                      await bookmarkRepo.removeBookmark(widget.jobId);
+                    } else {
+                      await bookmarkRepo.addBookmark(widget.jobId);
+                    }
+
+                    setState(() {
+                      isBookmarked = !isBookmarked;
+                    });
+                  },
+                  
+                  icon: Icon(
+                    isBookmarked ? Icons.bookmark : Icons.bookmark_outline,
+                    size: 30,
+                    color: AppColors.primary,
+                  ),
                 ),
               ],
             ),
@@ -151,17 +175,15 @@ class JobCard extends StatelessWidget {
                       color: Colors.grey,
                       size: 19,
                     ),
-                    SizedBox(width: 4),
+                   
                     CustomText(
-                      text: location,
+                      text: widget.location,
                       color: Colors.grey,
                       weight: FontWeight.w400,
                       size: 15,
                     ),
                   ],
                 ),
-
-                
 
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -173,7 +195,7 @@ class JobCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4),
                     CustomText(
-                      text: type,
+                      text: widget.type,
                       color: Colors.grey,
                       weight: FontWeight.w400,
                       size: 15,
@@ -194,7 +216,7 @@ class JobCard extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (v) {
-                          return RootJobDetails(jobId: jobId);
+                          return RootJobDetails(jobId: widget.jobId);
                         },
                       ),
                     );
@@ -219,7 +241,7 @@ class JobCard extends StatelessWidget {
                       ),
                     ),
                     CustomText(
-                      text: formatDate(createdDate),
+                      text: formatDate(widget.createdDate),
                       color: Colors.grey,
                       weight: FontWeight.w400,
                       size: 14,

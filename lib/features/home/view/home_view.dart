@@ -4,6 +4,7 @@ import 'package:upply_app/features/home/data/job_model.dart';
 import 'package:upply_app/features/home/data/jobs_repo.dart';
 import 'package:upply_app/features/home/widget/job_card.dart';
 import 'package:upply_app/features/home/widget/search_field.dart';
+import 'package:upply_app/features/profile/data/Profile_view_repo.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
 class HomeView extends StatefulWidget {
@@ -32,6 +33,27 @@ class _HomeViewState extends State<HomeView> {
   void initState() {
     super.initState();
     getJobs();
+    loadUser();
+  }
+
+  final repo = ProfileViewRepo();
+
+  String userName = '';
+  bool isLoadingUser = true;
+
+  Future<void> loadUser() async {
+    try {
+      final user = await repo.getUser();
+
+      setState(() {
+        userName = user.firstName ?? user.firstName ?? '';
+        isLoadingUser = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoadingUser = false;
+      });
+    }
   }
 
   @override
@@ -84,8 +106,7 @@ class _HomeViewState extends State<HomeView> {
                           ),
                         ),
                         child: SafeArea(
-                          // 👈 هنا بالظبط
-                          bottom: false, // علشان ما يزوّدش مسافة تحت
+                          bottom: false,
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 15),
                             child: Column(
@@ -116,12 +137,24 @@ class _HomeViewState extends State<HomeView> {
                                     CircleAvatar(
                                       radius: 22,
                                       backgroundColor: Colors.white,
-                                      child: CustomText(
-                                        text: 'J',
-                                        color: AppColors.primary,
-                                        weight: FontWeight.bold,
-                                        size: 28,
-                                      ),
+                                      child: isLoadingUser
+                                          ? SizedBox(
+                                              height: 15,
+                                              width: 15,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            )
+                                          : Text(
+                                              userName.isNotEmpty
+                                                  ? userName[0].toUpperCase()
+                                                  : '?',
+                                              style: TextStyle(
+                                                color: AppColors.primary,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 28,
+                                              ),
+                                            ),
                                     ),
                                   ],
                                 ),

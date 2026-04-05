@@ -1,12 +1,46 @@
-
-
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/home/job_details.dart/view/root_job_details.dart';
+import 'package:upply_app/features/saved_jobs/data/book_mark_Repo.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
-class JobCardSave extends StatelessWidget {
-  const JobCardSave({super.key});
+class JobCardSave extends StatefulWidget {
+  const JobCardSave({
+    super.key,
+    required this.title,
+    required this.company,
+    required this.location,
+    required this.type,
+    required this.model,
+    required this.createdDate,
+    required this.jobId,
+    required this.onRemoved,
+  });
+
+  final String title;
+  final String company;
+  final String location;
+  final String type;
+  final String model;
+  final String createdDate;
+  final int jobId;
+  final VoidCallback onRemoved;
+
+  @override
+  State<JobCardSave> createState() => _JobCardSaveState();
+}
+
+class _JobCardSaveState extends State<JobCardSave> {
+  final bookmarkRepo = BookmarkRepo();
+
+  String formatDate(String date) {
+    final parsed = DateTime.parse(date);
+    final diff = DateTime.now().difference(parsed);
+    if (diff.inDays > 0) return "${diff.inDays} days ago";
+    if (diff.inHours > 0) return "${diff.inHours} hours ago";
+    return "Just now";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,100 +66,130 @@ class JobCardSave extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: Container(
-                        height: 45,
-                        width: 45,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: CustomText(
-                            text: 'T',
-                            color: Colors.black,
-                            weight: FontWeight.bold,
-                            size: 28,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Container(
+                          height: 45,
+                          width: 45,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Center(
+                            child: CustomText(
+                              text: widget.company.isNotEmpty
+                                  ? widget.company[0].toUpperCase()
+                                  : '?',
+                              color: Colors.black,
+                              weight: FontWeight.bold,
+                              size: 28,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        CustomText(
-                          text: 'Flutter Developer',
-                          color: Colors.black,
-                          weight: FontWeight.bold,
-                          size: 17,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CustomText(
+                              text: widget.title,
+                              color: Colors.black,
+                              weight: FontWeight.bold,
+                              size: 17,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Row(
+                              children: [
+                                Icon(Icons.apartment_outlined,
+                                    size: 20, color: Colors.grey),
+                                CustomText(
+                                  text: widget.company,
+                                  color: Colors.grey,
+                                  weight: FontWeight.w400,
+                                  size: 15,
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                        CustomText(
-                          text: 'Techzone',
-                          color: Colors.grey,
-                          weight: FontWeight.w400,
-                          size: 15,
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-
-                Icon(
-                  Icons.bookmark,
-                  size: 30,
-                  color: AppColors.primary,
+                IconButton(
+                  onPressed: () async {
+                    await bookmarkRepo.removeBookmark(widget.jobId);
+                    widget.onRemoved();
+                  },
+                  icon: Icon(
+                    Icons.bookmark,
+                    size: 30,
+                    color: AppColors.primary,
+                  ),
                 ),
               ],
             ),
+
             SizedBox(height: 5),
-            
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Container(
                 height: 1,
                 width: double.infinity,
                 color: Colors.grey.shade300,
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
+
+            Wrap(
+              spacing: 40,
+              runSpacing: 5,
               children: [
-                Icon(Icons.location_on_outlined, color: Colors.grey, size: 20),
-                CustomText(
-                  text: 'remote',
-                  color: Colors.grey,
-                  weight: FontWeight.w400,
-                  size: 15,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.location_on_outlined,
+                        color: Colors.grey, size: 19),
+                   
+                    CustomText(
+                      text: widget.location,
+                      color: Colors.grey,
+                      weight: FontWeight.w400,
+                      size: 15,
+                    ),
+                  ],
                 ),
-
-                SizedBox(width: 40),
-
-                CustomText(
-                  text: 'full time',
-                  color: Colors.grey,
-                  weight: FontWeight.w400,
-                  size: 15,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(CupertinoIcons.briefcase,
+                        size: 19, color: Colors.grey),
+                    SizedBox(width: 4),
+                    CustomText(
+                      text: widget.type,
+                      color: Colors.grey,
+                      weight: FontWeight.w400,
+                      size: 15,
+                    ),
+                  ],
                 ),
               ],
             ),
 
-            SizedBox(height: 8),
+            SizedBox(height: 10),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                GestureDetector(
+                InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (v) {
-                          return RootJobDetails(jobId: 0);
-                        },
+                        builder: (v) => RootJobDetails(jobId: widget.jobId),
                       ),
                     );
                   },
@@ -136,12 +200,18 @@ class JobCardSave extends StatelessWidget {
                     size: 18,
                   ),
                 ),
-
-                CustomText(
-                  text: '2 days ago',
-                  color: Colors.grey,
-                  weight: FontWeight.w400,
-                  size: 12,
+                Row(
+                  children: [
+                    Icon(Icons.access_time_outlined,
+                        size: 20, color: Colors.grey),
+                    SizedBox(width: 2),
+                    CustomText(
+                      text: formatDate(widget.createdDate),
+                      color: Colors.grey,
+                      weight: FontWeight.w400,
+                      size: 14,
+                    ),
+                  ],
                 ),
               ],
             ),
