@@ -8,6 +8,7 @@ import 'package:upply_app/features/home/job_details.dart/view/Responsibilities_v
 import 'package:upply_app/features/home/job_details.dart/view/apply_for_position.dart';
 import 'package:upply_app/features/home/job_details.dart/view/qualifications_view.dart';
 import 'package:upply_app/features/home/job_details.dart/view/skills_view.dart';
+import 'package:upply_app/features/saved_jobs/data/book_mark_Repo.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
@@ -39,27 +40,33 @@ class _RootJobDetailsState extends State<RootJobDetails> {
   void initState() {
     super.initState();
     getJobDetails();
+    checkIfBookmarked();
+  }
+
+  bool isBookmarked = false;
+  final bookmarkRepo = BookmarkRepo();
+
+  Future<void> checkIfBookmarked() async {
+    final bookmarks = await bookmarkRepo.getBookmarks();
+    final found = bookmarks.any((b) => b['id'] == widget.jobId);
+    if (mounted) setState(() => isBookmarked = found);
   }
 
   @override
   Widget build(BuildContext context) {
-     if (isLoading) {
+    if (isLoading) {
       return Scaffold(
         backgroundColor: AppColors.primary2,
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (job == null) {
-    return const Scaffold(
-      body: Center(
-        child: Text("Failed to load job details"),
-      ),
-    );
-  }
-  
+      return const Scaffold(
+        body: Center(child: Text("Failed to load job details")),
+      );
+    }
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -109,10 +116,24 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                               size: 24,
                             ),
 
-                            Icon(
-                              Icons.bookmark_outline,
-                              size: 33,
-                              color: Colors.white,
+                            GestureDetector(
+                              onTap: () async {
+                                if (isBookmarked) {
+                                  await bookmarkRepo.removeBookmark(
+                                    widget.jobId,
+                                  );
+                                } else {
+                                  await bookmarkRepo.addBookmark(widget.jobId);
+                                }
+                                setState(() => isBookmarked = !isBookmarked);
+                              },
+                              child: Icon(
+                                isBookmarked
+                                    ? Icons.bookmark
+                                    : Icons.bookmark_outline,
+                                size: 33,
+                                color: Colors.white,
+                              ),
                             ),
                           ],
                         ),
@@ -147,15 +168,15 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                       ),
 
                       Row(
-                       mainAxisSize: MainAxisSize.min,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(right: 2),
                             child: Icon(
-                                    Icons.apartment_outlined,
-                                    size: 19,
-                                    color: Colors.white,
-                                  ),
+                              Icons.apartment_outlined,
+                              size: 19,
+                              color: Colors.white,
+                            ),
                           ),
                           CustomText(
                             text: job?.organizationName ?? '',
@@ -203,10 +224,10 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                               Padding(
                                 padding: const EdgeInsets.only(right: 3),
                                 child: Icon(
-                                    CupertinoIcons.briefcase,
-                                    size: 18,
-                                    color: Colors.white,
-                                  ),
+                                  CupertinoIcons.briefcase,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
                               ),
                               CustomText(
                                 text: job?.type ?? '',
@@ -233,10 +254,10 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                               Padding(
                                 padding: const EdgeInsets.only(right: 3),
                                 child: Icon(
-                                   Icons.trending_up,
-                                    size: 18,
-                                    color: Colors.white,
-                                  ),
+                                  Icons.trending_up,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
                               ),
                               CustomText(
                                 text: job?.seniority ?? '',
@@ -263,13 +284,12 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                               Padding(
                                 padding: const EdgeInsets.only(right: 3),
                                 child: Icon(
-                                    CupertinoIcons.globe,
-                                    size: 18,
-                                    color: Colors.white,
-                                  ),
+                                  CupertinoIcons.globe,
+                                  size: 18,
+                                  color: Colors.white,
+                                ),
                               ),
                               CustomText(
-                                
                                 text: job?.model ?? '',
                                 color: Colors.white,
                                 weight: FontWeight.w500,
@@ -293,9 +313,8 @@ class _RootJobDetailsState extends State<RootJobDetails> {
               indicatorColor: Color(0xff5845D0),
               tabs: [
                 Tab(text: "Description"),
-                
+
                 Tab(text: "Skills"),
-                
               ],
             ),
 
@@ -303,9 +322,8 @@ class _RootJobDetailsState extends State<RootJobDetails> {
               child: TabBarView(
                 children: [
                   JobDescriptionView(description: job!.description),
-                  
+
                   SkillsView(skills: job!.skills),
-                  
                 ],
               ),
             ),

@@ -21,6 +21,7 @@ import 'package:upply_app/shared/custom_but_add_s.dart';
 import 'package:upply_app/shared/custom_dateTextFormField.dart';
 import 'package:upply_app/shared/custom_text.dart';
 import 'package:upply_app/shared/custom_textFormField.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -3158,190 +3159,193 @@ class _ProfileViewState extends State<ProfileView> {
                                         borderRadius:
                                             BorderRadiusGeometry.circular(16),
                                       ),
-                                      child: Container(
-                                        width: 400,
-                                        height: 320,
-
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
+                                      child: SingleChildScrollView(
+                                        child: Container(
+                                          width: 400,
+                                          height: 320,
+                                        
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
                                           ),
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 22,
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-
-                                            children: [
-                                              CustomText(
-                                                text: 'Add Link',
-                                                color: AppColors.primary,
-                                                weight: FontWeight.bold,
-                                                size: 23,
-                                              ),
-                                              SizedBox(height: 15),
-
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Category',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  DropdownButtonFormField<
-                                                    String
-                                                  >(
-                                                    value:
-                                                        [
-                                                          "GITHUB",
-                                                          "LINKEDIN",
-                                                          "BEHANCE",
-                                                          "DRIBBBLE",
-                                                          "PORTFOLIO",
-                                                          "MEDIUM",
-                                                          "DISCORD",
-                                                          "STACKOVERFLOW",
-                                                          "GITLAB",
-                                                          "TWITTER",
-                                                          "FACEBOOK",
-                                                        ].contains(
-                                                          selectedCategory,
-                                                        )
-                                                        ? selectedCategory
-                                                        : null,
-                                                    hint: Text(
-                                                      "Select Category",
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 22,
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                        
+                                              children: [
+                                                CustomText(
+                                                  text: 'Add Link',
+                                                  color: AppColors.primary,
+                                                  weight: FontWeight.bold,
+                                                  size: 23,
+                                                ),
+                                                SizedBox(height: 15),
+                                        
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Category',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
                                                     ),
-                                                    items:
-                                                        [
-                                                          "GITHUB",
-                                                          "LINKEDIN",
-                                                          "BEHANCE",
-                                                          "DRIBBBLE",
-                                                          "PORTFOLIO",
-                                                          "MEDIUM",
-                                                          "DISCORD",
-                                                          "STACKOVERFLOW",
-                                                          "GITLAB",
-                                                          "TWITTER",
-                                                          "FACEBOOK",
-                                                        ].map((item) {
-                                                          return DropdownMenuItem(
-                                                            value: item,
-                                                            child: Text(
-                                                              item[0] +
-                                                                  item
-                                                                      .substring(
-                                                                        1,
-                                                                      )
-                                                                      .toLowerCase(),
+                                                    DropdownButtonFormField<
+                                                      String
+                                                    >(
+                                                      value:
+                                                          [
+                                                            "GITHUB",
+                                                            "LINKEDIN",
+                                                            "BEHANCE",
+                                                            "DRIBBBLE",
+                                                            "PORTFOLIO",
+                                                            "MEDIUM",
+                                                            "DISCORD",
+                                                            "STACKOVERFLOW",
+                                                            "GITLAB",
+                                                            "TWITTER",
+                                                            "FACEBOOK",
+                                                          ].contains(
+                                                            selectedCategory,
+                                                          )
+                                                          ? selectedCategory
+                                                          : null,
+                                                      hint: Text(
+                                                        "Select Category",
+                                                      ),
+                                                      items:
+                                                          [
+                                                            "GITHUB",
+                                                            "LINKEDIN",
+                                                            "BEHANCE",
+                                                            "DRIBBBLE",
+                                                            "PORTFOLIO",
+                                                            "MEDIUM",
+                                                            "DISCORD",
+                                                            "STACKOVERFLOW",
+                                                            "GITLAB",
+                                                            "TWITTER",
+                                                            "FACEBOOK",
+                                                          ].map((item) {
+                                                            return DropdownMenuItem(
+                                                              value: item,
+                                                              child: Text(
+                                                                item[0] +
+                                                                    item
+                                                                        .substring(
+                                                                          1,
+                                                                        )
+                                                                        .toLowerCase(),
+                                                              ),
+                                                            );
+                                                          }).toList(),
+                                                      onChanged: (value) {
+                                                        setState(() {
+                                                          selectedCategory =
+                                                              value;
+                                                        });
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                        
+                                                SizedBox(height: 15),
+                                        
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'URL',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      maxLine: 1,
+                                                      hint: 'Enter URL',
+                                                      isPassword: false,
+                                                      controller: urlController,
+                                                      validatorText:
+                                                          'URL is required',
+                                                    ),
+                                                  ],
+                                                ),
+                                        
+                                                SizedBox(height: 25),
+                                        
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    CustomButAddS(
+                                                      onTap: () {
+                                                        Navigator.pop(context);
+                                                      },
+                                                      backgroundColor:
+                                                          Colors.white,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Cancel',
+                                                      colorText:
+                                                          AppColors.primary,
+                                                    ),
+                                        
+                                                    CustomButAddS(
+                                                      backgroundColor:
+                                                          AppColors.primary,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Add',
+                                                      colorText: Colors.white,
+                                                      onTap: () async {
+                                                        if (selectedCategory !=
+                                                                null &&
+                                                            urlController
+                                                                .text
+                                                                .isNotEmpty) {
+                                                          await repo.addLinks([
+                                                            LinkModel(
+                                                              0,
+                                                              selectedCategory ??
+                                                                  "",
+                                                              urlController.text,
+                                                            ),
+                                                          ]);
+                                        
+                                                          Navigator.pop(context);
+                                        
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                "Link added successfully",
+                                                              ),
                                                             ),
                                                           );
-                                                        }).toList(),
-                                                    onChanged: (value) {
-                                                      setState(() {
-                                                        selectedCategory =
-                                                            value;
-                                                      });
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-
-                                              SizedBox(height: 15),
-
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'URL',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'Enter URL',
-                                                    isPassword: false,
-                                                    controller: urlController,
-                                                    validatorText:
-                                                        'URL is required',
-                                                  ),
-                                                ],
-                                              ),
-
-                                              SizedBox(height: 25),
-
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  CustomButAddS(
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                    },
-                                                    backgroundColor:
-                                                        Colors.white,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Cancel',
-                                                    colorText:
-                                                        AppColors.primary,
-                                                  ),
-
-                                                  CustomButAddS(
-                                                    backgroundColor:
-                                                        AppColors.primary,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Add',
-                                                    colorText: Colors.white,
-                                                    onTap: () async {
-                                                      if (selectedCategory !=
-                                                              null &&
-                                                          urlController
-                                                              .text
-                                                              .isNotEmpty) {
-                                                        await repo.addLinks([
-                                                          LinkModel(
-                                                            0,
-                                                            selectedCategory ??
-                                                                "",
-                                                            urlController.text,
-                                                          ),
-                                                        ]);
-
-                                                        Navigator.pop(context);
-
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          SnackBar(
-                                                            content: Text(
-                                                              "Link added successfully",
-                                                            ),
-                                                          ),
-                                                        );
-
-                                                        urlController.clear();
-                                                        selectedCategory = null;
-
-                                                        await getLinks();
-                                                      }
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
+                                        
+                                                          urlController.clear();
+                                                          selectedCategory = null;
+                                        
+                                                          await getLinks();
+                                                        }
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -3589,6 +3593,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                                             18,
                                                                       ),
                                                                       CustomTextformfield(
+                                                                        maxLine: 1,
                                                                         hint:
                                                                             'Enter URL',
                                                                         isPassword:
@@ -3755,11 +3760,29 @@ class _ProfileViewState extends State<ProfileView> {
                                                 ),
                                               ],
                                             ),
-                                            CustomText(
-                                              text: link.url,
-                                              color: Colors.black,
-                                              weight: FontWeight.w500,
-                                              size: 16,
+                                            GestureDetector(
+                                              onTap: () async {
+                                                final uri = Uri.parse(link.url);
+                                                if (await canLaunchUrl(uri)) {
+                                                  await launchUrl(
+                                                    uri,
+                                                    mode: LaunchMode
+                                                        .externalApplication,
+                                                  );
+                                                }
+                                              },
+                                              child: Text(
+                                                link.url,
+                                                style: TextStyle(
+                                                  color: Colors.blue,
+                                                  fontSize: 14,
+                                                  decoration:
+                                                      TextDecoration.underline,
+                                                  decorationColor: Colors.blue,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
                                           ],
                                         ),
