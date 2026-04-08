@@ -17,12 +17,13 @@ class CommunicationLinks extends StatefulWidget {
 }
 
 class _CommunicationLinksState extends State<CommunicationLinks> {
-  late TextEditingController categoryController;
+  
   late TextEditingController urlController;
 
   final GlobalKey<FormState> _formkey = GlobalKey<FormState>();
 
   List<LinkModel> links = [];
+  String? selectedCategory;
 
   ProfileRepo repo = ProfileRepo();
   Future<void> addLinks() async {
@@ -32,13 +33,13 @@ class _CommunicationLinksState extends State<CommunicationLinks> {
   @override
   void initState() {
     super.initState();
-    categoryController = TextEditingController();
+    
     urlController = TextEditingController();
   }
 
   @override
   void dispose() {
-    categoryController.dispose();
+    
     urlController.dispose();
     super.dispose();
   }
@@ -105,11 +106,39 @@ class _CommunicationLinksState extends State<CommunicationLinks> {
                                 weight: FontWeight.w500,
                                 size: 18,
                               ),
-                              CustomTextformfield(
-                                hint: 'Category name',
-                                isPassword: false,
-                                controller: categoryController,
-                                validatorText: 'Category is required',
+                              DropdownButtonFormField<String>(
+                                value: selectedCategory,
+                                hint: Text("Select Category"),
+                                validator: (value) => value == null
+                                    ? 'Category is required'
+                                    : null,
+                                items:
+                                    [
+                                      "GITHUB",
+                                      "LINKEDIN",
+                                      "BEHANCE",
+                                      "DRIBBBLE",
+                                      "PORTFOLIO",
+                                      "MEDIUM",
+                                      "DISCORD",
+                                      "STACKOVERFLOW",
+                                      "GITLAB",
+                                      "TWITTER",
+                                      "FACEBOOK",
+                                    ].map((item) {
+                                      return DropdownMenuItem(
+                                        value: item,
+                                        child: Text(
+                                          item[0] +
+                                              item.substring(1).toLowerCase(),
+                                        ),
+                                      );
+                                    }).toList(),
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedCategory = value;
+                                  });
+                                },
                               ),
                             ],
                           ),
@@ -144,11 +173,14 @@ class _CommunicationLinksState extends State<CommunicationLinks> {
                                     links.add(
                                       LinkModel(
                                         0,
-                                        categoryController.text,
+                                        selectedCategory ?? "",
                                         urlController.text,
                                       ),
                                     );
-                                    categoryController.clear();
+                                    selectedCategory =
+                                        null; // reset بعد الإضافة
+                                   
+                                    
                                     urlController.clear();
                                   });
                                 }

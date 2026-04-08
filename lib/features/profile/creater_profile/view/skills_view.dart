@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 
 import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dart';
-import 'package:upply_app/features/profile/creater_profile/view/communication_links.dart';
+
 import 'package:upply_app/features/profile/creater_profile/view/experience_view.dart';
 import 'package:upply_app/features/profile/creater_profile/widget/custom_appbar.dart';
 import 'package:upply_app/features/profile/data/models/skills_model.dart';
