@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/home/data/job_model.dart';
@@ -16,18 +17,17 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   List<JobModel> jobs = [];
+  List<JobModel> allJobs = [];
+
   bool isLoading = true;
 
-  JobsRepo jobsRepo = JobsRepo();
+  final JobsRepo jobsRepo = JobsRepo();
+  final ProfileViewRepo repo = ProfileViewRepo();
 
-  Future<void> getJobs() async {
-    final result = await jobsRepo.getJobs();
+  String userName = '';
+  bool isLoadingUser = true;
 
-    setState(() {
-      jobs = result;
-      isLoading = false;
-    });
-  }
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -36,17 +36,22 @@ class _HomeViewState extends State<HomeView> {
     loadUser();
   }
 
-  final repo = ProfileViewRepo();
+  Future<void> getJobs() async {
+    final result = await jobsRepo.getJobs();
 
-  String userName = '';
-  bool isLoadingUser = true;
+    setState(() {
+      jobs = result;
+      allJobs = result;
+      isLoading = false;
+    });
+  }
 
   Future<void> loadUser() async {
     try {
       final user = await repo.getUser();
 
       setState(() {
-        userName = user.firstName ?? user.firstName ?? '';
+        userName = user.firstName ?? '';
         isLoadingUser = false;
       });
     } catch (e) {
@@ -56,31 +61,33 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
+  void onSearch(String value) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+
+    _debounce = Timer(const Duration(milliseconds: 500), () async {
+      if (value.trim().isEmpty) {
+        setState(() {
+          jobs = allJobs;
+        });
+        return;
+      }
+
+      final result = await jobsRepo.searchJobs(value);
+
+      setState(() {
+        jobs = result;
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // appBar: AppBar(
-      //   elevation: 5,
-      //   shadowColor: Colors.black.withOpacity(1),
-      //   toolbarHeight: 110,
-      //   backgroundColor: AppColors.primary,
-      //   shape: RoundedRectangleBorder(
-      //   borderRadius: BorderRadiusGeometry.only(
-      //     bottomLeft: Radius.circular(12),
-      //     bottomRight: Radius.circular(9),
-      //   ),
-      // ),
-
-      // ),
       backgroundColor: AppColors.primary2,
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : jobs.isEmpty
-          ? const Center(child: Text("No jobs available"))
           : GestureDetector(
-              onTap: () {
-                FocusScope.of(context).unfocus();
-              },
+              onTap: () => FocusScope.of(context).unfocus(),
               child: RefreshIndicator(
                 onRefresh: getJobs,
                 child: CustomScrollView(
@@ -88,12 +95,9 @@ class _HomeViewState extends State<HomeView> {
                     SliverAppBar(
                       automaticallyImplyLeading: false,
                       elevation: 0,
-                      floating: false,
                       pinned: true,
-                      scrolledUnderElevation: 0,
                       toolbarHeight: 135,
                       backgroundColor: Colors.transparent,
-
                       flexibleSpace: Container(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
@@ -108,7 +112,7 @@ class _HomeViewState extends State<HomeView> {
                         child: SafeArea(
                           bottom: false,
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 15),
+                            padding: const EdgeInsets.symmetric(horizontal: 15),
                             child: Column(
                               children: [
                                 Row(
@@ -118,7 +122,7 @@ class _HomeViewState extends State<HomeView> {
                                     Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
-                                      children: [
+                                      children: const [
                                         CustomText(
                                           text: 'Browse Jobs',
                                           color: Colors.white,
@@ -134,11 +138,13 @@ class _HomeViewState extends State<HomeView> {
                                         ),
                                       ],
                                     ),
+
+                                    
                                     CircleAvatar(
                                       radius: 22,
                                       backgroundColor: Colors.white,
                                       child: isLoadingUser
-                                          ? SizedBox(
+                                          ? const SizedBox(
                                               height: 15,
                                               width: 15,
                                               child: CircularProgressIndicator(
@@ -158,8 +164,11 @@ class _HomeViewState extends State<HomeView> {
                                     ),
                                   ],
                                 ),
-                                SizedBox(height: 5),
-                                SearchField(),
+
+                                const SizedBox(height: 5),
+
+                                
+                                SearchField(onChanged: onSearch),
                               ],
                             ),
                           ),
@@ -167,28 +176,52 @@ class _HomeViewState extends State<HomeView> {
                       ),
                     ),
 
-                    SliverToBoxAdapter(child: SizedBox(height: 20)),
-                    SliverList(
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final job = jobs[index];
-                        return Padding(
-                          padding: const EdgeInsets.only(
-                            left: 15,
-                            right: 15,
-                            bottom: 15,
+                    const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                    
+                    jobs.isEmpty
+                        ? SliverToBoxAdapter(
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 100),
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.search_off,
+                                      size: 60,
+                                      color: Colors.grey,
+                                    ),
+                                    SizedBox(height: 10),
+                                    Text("No jobs found"),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        : SliverList(
+                            delegate: SliverChildBuilderDelegate((
+                              context,
+                              index,
+                            ) {
+                              final job = jobs[index];
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 15,
+                                  right: 15,
+                                  bottom: 15,
+                                ),
+                                child: JobCard(
+                                  jobId: job.id,
+                                  title: job.title,
+                                  company: job.organizationName,
+                                  location: job.location,
+                                  type: job.type,
+                                  model: job.model,
+                                  createdDate: job.createdDate,
+                                ),
+                              );
+                            }, childCount: jobs.length),
                           ),
-                          child: JobCard(
-                            jobId: job.id,
-                            title: job.title,
-                            company: job.organizationName,
-                            location: job.location,
-                            type: job.type,
-                            model: job.model,
-                            createdDate: job.createdDate,
-                          ),
-                        );
-                      }, childCount: jobs.length),
-                    ),
                   ],
                 ),
               ),

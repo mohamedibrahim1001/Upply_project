@@ -18,4 +18,19 @@ class JobsRepo {
       return [];
     }
   }
+
+  Future<List<JobModel>> searchJobs(String keyword) async {
+  try {
+    final response = await _apiService.get(
+      '/jobs/search?pageNumber=0&size=10&keyword=$keyword',
+    );
+
+    final List data = response['content'];
+
+    return data.map((job) => JobModel.fromJson(job)).toList();
+  } catch (e) {
+    print(e.toString());
+    return [];
+  }
+}
 }
