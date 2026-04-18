@@ -9,13 +9,16 @@ class CustomTextformfield extends StatefulWidget {
     required this.isPassword,
     required this.controller,
     this.icon,
-    
-    required this.validatorText, this.maxLine, this.sizeBorder, this.color,
+
+    this.validatorText,
+    this.maxLine,
+    this.sizeBorder,
+    this.color,
   });
 
   final double? width;
   final IconData? icon;
-  final String validatorText;
+  final String? validatorText;
   final String hint;
   final bool isPassword;
   final TextEditingController controller;
@@ -43,9 +46,16 @@ class _CustomTextformfieldState extends State<CustomTextformfield> {
         maxLines: widget.maxLine,
         controller: widget.controller,
         cursorColor: Colors.grey,
-        
 
+        // validator: (v) {
+        //   if (v == null || v.isEmpty) {
+        //     return widget.validatorText;
+        //   }
+        //   return null;
+        // },
         validator: (v) {
+          if (widget.validatorText == null) return null;
+
           if (v == null || v.isEmpty) {
             return widget.validatorText;
           }
@@ -53,7 +63,6 @@ class _CustomTextformfieldState extends State<CustomTextformfield> {
         },
         obscureText: _obscureText,
         decoration: InputDecoration(
-         
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 10,
@@ -74,7 +83,7 @@ class _CustomTextformfieldState extends State<CustomTextformfield> {
           filled: true,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(widget.sizeBorder ?? 8.0),
-            borderSide: BorderSide(color: Colors.grey.shade700),
+            borderSide: BorderSide(color: Colors.grey.shade400),
           ),
 
           focusedBorder: OutlineInputBorder(

@@ -16,7 +16,7 @@ import 'package:upply_app/features/profile/data/Profile_view_repo.dart';
 import 'package:upply_app/features/profile/data/models/Projects_model.dart';
 import 'package:upply_app/features/profile/data/models/experience_model.dart';
 import 'package:upply_app/features/profile/data/models/link_model.dart';
-import 'package:upply_app/shared/custom_but.dart';
+
 import 'package:upply_app/shared/custom_but_add_s.dart';
 import 'package:upply_app/shared/custom_dateTextFormField.dart';
 import 'package:upply_app/shared/custom_text.dart';
@@ -452,7 +452,7 @@ class _ProfileViewState extends State<ProfileView> {
 
                                                       await getUser();
 
-                                                      // 🔥 clear
+                                                      
                                                       firstNameController
                                                           .clear();
                                                       lastNameController
@@ -790,7 +790,9 @@ class _ProfileViewState extends State<ProfileView> {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
 
-                                  color: Colors.red.shade100,
+                                  color: Color(
+                                            0xff5845D0,
+                                          ).withOpacity(0.1),
                                 ),
                                 child: Row(
                                   children: [

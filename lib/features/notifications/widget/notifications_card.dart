@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:upply_app/core/constants/app_colors.dart';
+
 import 'package:upply_app/features/notifications/view/application_stages_view.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
@@ -9,19 +9,19 @@ class NotificationsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: (){
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (v) {
-                          return ApplicationStagesView();
-                        },
-                      ),
-                    );
-                  },
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (v) {
+              return ApplicationStagesView();
+            },
+          ),
+        );
+      },
       child: Container(
         width: double.infinity,
-      
+
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
@@ -59,7 +59,7 @@ class NotificationsCard extends StatelessWidget {
                       ),
                     ),
                   ),
-      
+
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,16 +70,16 @@ class NotificationsCard extends StatelessWidget {
                           weight: FontWeight.bold,
                           size: 17,
                         ),
-      
+
                         CustomText(
                           text: 'Techzone',
                           color: Colors.grey,
                           weight: FontWeight.w400,
                           size: 15,
                         ),
-      
+
                         SizedBox(height: 5),
-      
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -108,9 +108,9 @@ class NotificationsCard extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-      
+
                                 SizedBox(width: 3),
-      
+
                                 CustomText(
                                   text: 'Application Accepted',
                                   color: Colors.green,
@@ -119,7 +119,7 @@ class NotificationsCard extends StatelessWidget {
                                 ),
                               ],
                             ),
-      
+
                             CustomText(
                               text: '2 days ago',
                               color: Colors.grey,

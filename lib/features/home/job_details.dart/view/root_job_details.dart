@@ -149,7 +149,9 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                           ),
                           child: Center(
                             child: CustomText(
-                              text: job?.organizationName[0] ?? '',
+                              text: (job?.organizationName.isNotEmpty ?? false)
+                                  ? job!.organizationName[0]
+                                  : '?',
                               color: Colors.white,
                               weight: FontWeight.bold,
                               size: 36,
@@ -340,9 +342,11 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (v) {
-                        return ApplyForPosition();
-                      },
+                      builder: (_) => ApplyForPosition(
+                        jobId: job!.id,
+                        title: job!.title,
+                        company: job!.organizationName,
+                      ),
                     ),
                   );
                 },
