@@ -1,11 +1,40 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
+
 import 'package:upply_app/features/notifications/view/application_stages_view.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
-class ApplicationsCard extends StatelessWidget {
-  const ApplicationsCard({super.key});
+class ApplicationsCard extends StatefulWidget {
+  final String jobTitle;
+  final String coverLetter;
+  final String status;
+
+  const ApplicationsCard({
+    super.key,
+    required this.jobTitle,
+    required this.coverLetter,
+    required this.status,
+  });
+
+  @override
+  State<ApplicationsCard> createState() => _ApplicationsCardState();
+}
+
+class _ApplicationsCardState extends State<ApplicationsCard> {
+  Color getStatusColor(String status) {
+    switch (status) {
+      case 'SUBMITTED':
+        return AppColors.primary;
+      case 'PENDING':
+        return Color(0xffFCCD16);
+      case 'REJECTED':
+        return Color(0xffD81C1C);
+      case 'ACCEPTED':
+        return Color(0xff6AE57F);
+      default:
+        return Colors.grey;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +43,8 @@ class ApplicationsCard extends StatelessWidget {
       decoration: BoxDecoration(
         // color: Color(0xffFCCD16),
         // color: Color(0xffD81C1C),
-        color: Color(0xff6AE57F),
+        // color: Color(0xff6AE57F),
+        color: getStatusColor(widget.status),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -43,36 +73,38 @@ class ApplicationsCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: 10),
-                          child: Container(
-                            height: 45,
-                            width: 45,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Center(
-                              child: CustomText(
-                                text: 'T',
-                                color: Colors.black,
-                                weight: FontWeight.bold,
-                                size: 28,
-                              ),
-                            ),
-                          ),
-                        ),
+                        // Padding(
+                        //   padding: const EdgeInsets.only(right: 10),
+                        //   child: Container(
+                        //     height: 45,
+                        //     width: 45,
+                        //     decoration: BoxDecoration(
+                        //       color: Colors.grey.shade100,
+                        //       borderRadius: BorderRadius.circular(12),
+                        //     ),
+                        //     child: Center(
+                        //       child: CustomText(
+                        //         text: 'T',
+                        //         color: Colors.black,
+                        //         weight: FontWeight.bold,
+                        //         size: 28,
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             CustomText(
-                              text: 'Flutter Developer',
+                              text: widget.jobTitle,
                               color: Colors.black,
                               weight: FontWeight.bold,
                               size: 17,
                             ),
                             CustomText(
-                              text: 'Techzone',
+                              text: widget.coverLetter.isEmpty
+                                  ? "No cover letter"
+                                  : widget.coverLetter,
                               color: Colors.grey,
                               weight: FontWeight.w400,
                               size: 15,
@@ -109,9 +141,10 @@ class ApplicationsCard extends StatelessWidget {
                               shape: BoxShape.circle,
                               color: Colors.white,
                               border: Border.all(
-                                // color: Color(0xffFCCD16),
-                                // color: Color(0xffD81C1C),
-                                color: Color(0xff6AE57F),
+                                // color: Color(0xffFCCD16),//y
+                                // color: Color(0xffD81C1C),//r
+                                // color: Color(0xff6AE57F),//g
+                                color: getStatusColor(widget.status),
                                 width: 3,
                               ),
                             ),
@@ -122,7 +155,8 @@ class ApplicationsCard extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   // color: Color(0xffFCCD16),
                                   // color: Color(0xffD81C1C),
-                                  color: Color(0xff6AE57F),
+                                  // color: Color(0xff6AE57F),
+                                  color: getStatusColor(widget.status),
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -132,10 +166,11 @@ class ApplicationsCard extends StatelessWidget {
                         CustomText(
                           // text: 'Pending',
                           // text: 'Rejected',
-                          text: 'Accepted',
+                          text: widget.status,
                           // color: Color(0xffFCCD16),
                           // color: Color(0xffD81C1C),
-                          color: Color(0xff6AE57F),
+                          // color: Color(0xff6AE57F),
+                          color: getStatusColor(widget.status),
                           weight: FontWeight.bold,
                           size: 16,
                         ),

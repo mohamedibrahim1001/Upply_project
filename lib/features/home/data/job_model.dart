@@ -6,6 +6,8 @@ class JobModel {
   final String location;
   final String model;
   final String createdDate;
+  final String jobSource;
+  final String status;
 
   JobModel({
     required this.id,
@@ -15,6 +17,8 @@ class JobModel {
     required this.location,
     required this.model,
     required this.createdDate,
+    required this.jobSource,
+    required this.status
   });
 
   factory JobModel.fromJson(Map<String, dynamic> json) {
@@ -26,6 +30,8 @@ class JobModel {
       location: json['location'] ?? '',
       model: json['model'] ?? '',
       createdDate: json['createdDate'] ?? '',
+      jobSource: (json['jobSource'] ?? 'internal').toString(),
+      status: json['status'] ?? '',
     );
   }
 }

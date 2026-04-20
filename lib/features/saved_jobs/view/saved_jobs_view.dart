@@ -45,7 +45,7 @@ class _SavedJobsViewState extends State<SavedJobsView> {
                 Center(
                   child: SvgPicture.asset(
                     'assets/images/logo/empty_saved.svg',
-                    height: 280,
+                    height: 250,
                   ),
                 ),
               ],
@@ -66,6 +66,7 @@ class _SavedJobsViewState extends State<SavedJobsView> {
                     child: JobCardSave(
                       jobId: job['id'],
                       title: job['title'] ?? '',
+                      jobSource: job['source'] ?? 'internal', 
                       company: job['organizationName'] ?? '',
                       location: job['location'] ?? '',
                       type: job['type'] ?? '',

@@ -4,6 +4,7 @@ import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/core/network/api_erroe.dart';
 import 'package:upply_app/features/auth/data/auth_repo.dart';
 import 'package:upply_app/features/auth/view/forgot_password.dart/forgot_password_view.dart';
+import 'package:upply_app/features/auth/view/register_view.dart';
 import 'package:upply_app/features/auth/widget/social_login_buttons.dart';
 import 'package:upply_app/features/profile/creater_profile/view/personal_Info.dart';
 import 'package:upply_app/shared/custom_but.dart';
@@ -196,7 +197,7 @@ class _LoginViewState extends State<LoginView> {
                         text: 'Forgot password?',
                         color: AppColors.primary,
                         weight: FontWeight.w500,
-                        size: 18,
+                        size: 16,
                       ),
                     ),
                   ],
@@ -269,11 +270,23 @@ class _LoginViewState extends State<LoginView> {
                       weight: FontWeight.w400,
                       size: 16,
                     ),
-                    CustomText(
-                      text: 'Sign up',
-                      color: AppColors.primary,
-                      weight: FontWeight.w800,
-                      size: 16,
+                    GestureDetector(
+                      onTap: (){
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (v) {
+                              return RegisterView();
+                            },
+                          ),
+                        );
+                      },
+                      child: CustomText(
+                        text: 'Sign up',
+                        color: AppColors.primary,
+                        weight: FontWeight.w800,
+                        size: 16,
+                      ),
                     ),
                   ],
                 ),

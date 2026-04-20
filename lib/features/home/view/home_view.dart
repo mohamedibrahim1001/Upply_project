@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
+import 'package:upply_app/features/Applications/data/application_repo.dart';
 import 'package:upply_app/features/home/data/job_model.dart';
 import 'package:upply_app/features/home/data/jobs_repo.dart';
 import 'package:upply_app/features/home/widget/job_card.dart';
 import 'package:upply_app/features/home/widget/search_field.dart';
+import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dart';
+
 import 'package:upply_app/features/profile/data/Profile_view_repo.dart';
+import 'package:upply_app/features/saved_jobs/data/book_mark_Repo.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
 class HomeView extends StatefulWidget {
@@ -23,11 +28,13 @@ class _HomeViewState extends State<HomeView> {
 
   final JobsRepo jobsRepo = JobsRepo();
   final ProfileViewRepo repo = ProfileViewRepo();
+  final ProfileRepo profileRepo = ProfileRepo();
 
   String userName = '';
   bool isLoadingUser = true;
 
   Timer? _debounce;
+  int? resumeId;
 
   @override
   void initState() {
@@ -37,7 +44,7 @@ class _HomeViewState extends State<HomeView> {
   }
 
   Future<void> getJobs() async {
-    final result = await jobsRepo.getJobs();
+    final result = await jobsRepo.getAllJobs();
 
     setState(() {
       jobs = result;
@@ -49,15 +56,19 @@ class _HomeViewState extends State<HomeView> {
   Future<void> loadUser() async {
     try {
       final user = await repo.getUser();
+      final resume = await profileRepo.getLastResume();
 
       setState(() {
         userName = user.firstName ?? '';
+        if (resume != null && resume['id'] != null) {
+          resumeId = resume['id'];
+        } else {
+          resumeId = null;
+        }
         isLoadingUser = false;
       });
     } catch (e) {
-      setState(() {
-        isLoadingUser = false;
-      });
+      isLoadingUser = false;
     }
   }
 
@@ -139,7 +150,6 @@ class _HomeViewState extends State<HomeView> {
                                       ],
                                     ),
 
-                                    
                                     CircleAvatar(
                                       radius: 22,
                                       backgroundColor: Colors.white,
@@ -167,7 +177,6 @@ class _HomeViewState extends State<HomeView> {
 
                                 const SizedBox(height: 5),
 
-                                
                                 SearchField(onChanged: onSearch),
                               ],
                             ),
@@ -178,7 +187,6 @@ class _HomeViewState extends State<HomeView> {
 
                     const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-                    
                     jobs.isEmpty
                         ? SliverToBoxAdapter(
                             child: Center(
@@ -210,14 +218,114 @@ class _HomeViewState extends State<HomeView> {
                                   right: 15,
                                   bottom: 15,
                                 ),
-                                child: JobCard(
-                                  jobId: job.id,
-                                  title: job.title,
-                                  company: job.organizationName,
-                                  location: job.location,
-                                  type: job.type,
-                                  model: job.model,
-                                  createdDate: job.createdDate,
+                                child: Dismissible(
+                                  key: Key(job.id.toString()),
+
+                                  background: Container(
+                                    alignment: Alignment.centerLeft,
+                                    padding: EdgeInsets.only(left: 20),
+                                    color: job.jobSource == 'external'
+                                        ? Colors.red.shade200
+                                        : Colors.green.shade400,
+                                    child: Icon(
+                                      CupertinoIcons.arrow_up_circle_fill,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+
+                                  secondaryBackground: Container(
+                                    alignment: Alignment.centerRight,
+                                    padding: EdgeInsets.only(right: 20),
+                                    color: Colors.grey.shade500,
+                                    child: Icon(
+                                      Icons.bookmark,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+
+                                  confirmDismiss: (direction) async {
+                                    if (direction ==
+                                        DismissDirection.startToEnd) {
+                                      if (job.jobSource.toLowerCase() ==
+                                          'external') {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              "Applying to external jobs is not supported.",
+                                            ),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return false;
+                                      }
+
+                                      if (resumeId == null) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              "Please upload your resume first",
+                                            ),
+                                          ),
+                                        );
+                                        return false;
+                                      }
+
+                                      try {
+                                        await ApplicationRepo().applyToJob(
+                                          jobId: job.id,
+                                          resumeId: resumeId!,
+                                        );
+
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              "Applied successfully 🚀",
+                                            ),
+                                          ),
+                                        );
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text("Failed to apply"),
+                                          ),
+                                        );
+                                      }
+
+                                      return false;
+                                    } else {
+                                      await BookmarkRepo().addBookmark(job.id);
+
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text("Saved successfully"),
+                                        ),
+                                      );
+
+                                      return false;
+                                    }
+                                  },
+
+                                  child: JobCard(
+                                    jobId: job.id,
+                                    title: job.title,
+                                    status: job.status,
+                                    company: job.organizationName,
+                                    location: job.location,
+                                    type: job.type,
+                                    model: job.model,
+                                    createdDate: job.createdDate,
+                                    jobSource: (job.jobSource ?? 'internal').toLowerCase(),
+                                  ),
                                 ),
                               );
                             }, childCount: jobs.length),

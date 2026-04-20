@@ -296,11 +296,23 @@ class _RegisterViewState extends State<RegisterView> {
                       weight: FontWeight.w400,
                       size: 16,
                     ),
-                    CustomText(
-                      text: 'Log in',
-                      color: AppColors.primary,
-                      weight: FontWeight.w800,
-                      size: 16,
+                    GestureDetector(
+                      onTap: (){
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (v) {
+                              return LoginView();
+                            },
+                          ),
+                        );
+                      },
+                      child: CustomText(
+                        text: 'Log in',
+                        color: AppColors.primary,
+                        weight: FontWeight.w800,
+                        size: 16,
+                      ),
                     ),
                   ],
                 ),
