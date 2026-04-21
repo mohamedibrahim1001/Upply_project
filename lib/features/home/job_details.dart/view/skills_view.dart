@@ -20,7 +20,7 @@ class SkillsView extends StatelessWidget {
             children: [
               SizedBox(height: 15),
               CustomText(
-                text: 'Job Description',
+                text: 'Required Skills',
                 color: AppColors.primary,
                 weight: FontWeight.bold,
                 size: 20,

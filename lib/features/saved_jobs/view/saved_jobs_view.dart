@@ -66,7 +66,7 @@ class _SavedJobsViewState extends State<SavedJobsView> {
                     child: JobCardSave(
                       jobId: job['id'],
                       title: job['title'] ?? '',
-                      jobSource: job['source'] ?? 'internal', 
+                      jobSource: job['jobSource'] ?? 'internal',
                       company: job['organizationName'] ?? '',
                       location: job['location'] ?? '',
                       type: job['type'] ?? '',

@@ -68,7 +68,9 @@ class _JobCardState extends State<JobCard> {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: widget.jobSource.toLowerCase() == 'internal'
+              ? Colors.green.shade400
+              : Colors.orange.shade400,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -80,280 +82,316 @@ class _JobCardState extends State<JobCard> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          padding: const EdgeInsets.only(left: 5),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(15),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        // Padding(
-                        //   padding: const EdgeInsets.only(right: 10),
-                        //   child: Container(
-                        //     height: 45,
-                        //     width: 45,
-                        //     decoration: BoxDecoration(
-                        //       color: Colors.grey.shade100,
-                        //       borderRadius: BorderRadius.circular(12),
-                        //     ),
-                        //     child: Center(
-                        //       child: CustomText(
-                        //         text: widget.company.isNotEmpty
-                        //             ? widget.company[0].toUpperCase()
-                        //             : '?',
-                        //         color: Colors.black,
-                        //         weight: FontWeight.bold,
-                        //         size: 28,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CustomText(
-                                text: widget.title,
-                                color: Colors.black,
-                                weight: FontWeight.bold,
-                                size: 19,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            // Padding(
+                            //   padding: const EdgeInsets.only(right: 10),
+                            //   child: Container(
+                            //     height: 45,
+                            //     width: 45,
+                            //     decoration: BoxDecoration(
+                            //       color: Colors.grey.shade100,
+                            //       borderRadius: BorderRadius.circular(12),
+                            //     ),
+                            //     child: Center(
+                            //       child: CustomText(
+                            //         text: widget.company.isNotEmpty
+                            //             ? widget.company[0].toUpperCase()
+                            //             : '?',
+                            //         color: Colors.black,
+                            //         weight: FontWeight.bold,
+                            //         size: 28,
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomText(
+                                    text: widget.title,
+                                    color: Colors.black,
+                                    weight: FontWeight.bold,
+                                    size: 19,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
 
-                              (widget.jobSource.toLowerCase()) == 'internal'
-                                  ? Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 2,
-                                          ),
-                                          child: Icon(
-                                            Icons.apartment_outlined,
+                                  SizedBox(height: 2),
+                                  Wrap(
+                                    spacing: 20,
+                                    runSpacing: 6,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      if (widget.company.isNotEmpty)
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              CupertinoIcons.building_2_fill,
+                                              color: Colors.grey.shade500,
+                                              size: 19,
+                                            ),
+                                            SizedBox(width: 4),
+                                            ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                maxWidth: 160,
+                                              ),
+                                              child: CustomText(
+                                                text: widget.company,
+                                                color: Colors.grey.shade500,
+                                                weight: FontWeight.bold,
+                                                size: 15,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            (widget.jobSource.toLowerCase()) ==
+                                                    'internal'
+                                                ? Icons.apartment_outlined
+                                                : CupertinoIcons.globe,
                                             size: 20,
-                                            // color: Colors.blue.shade400,
                                             color: Colors.grey.shade500,
                                           ),
-                                        ),
-                                        CustomText(
-                                          text: 'BY UPPLY',
-                                          // color: Colors.blue.shade400,
-                                          color: Colors.grey.shade500,
-                                          weight: FontWeight.bold,
-                                          size: 14,
-                                        ),
-                                      ],
-                                    )
-                                  : Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 2,
-                                          ),
-                                          child: Icon(
-                                            CupertinoIcons.globe,
-                                            size: 20,
-                                            // color: Colors.orange.shade400,
+                                          SizedBox(width: 4),
+                                          CustomText(
+                                            text:
+                                                (widget.jobSource
+                                                        .toLowerCase()) ==
+                                                    'internal'
+                                                ? 'BY UPPLY'
+                                                : 'EXTERNAL',
                                             color: Colors.grey.shade500,
+                                            weight: FontWeight.bold,
+                                            size: 14,
                                           ),
-                                        ),
-                                        CustomText(
-                                          text: 'EXTERNAL',
-                                          // color: Colors.orange.shade400,
-                                          color: Colors.grey.shade500,
-                                          weight: FontWeight.bold,
-                                          size: 14,
-                                        ),
-                                      ],
-                                    ),
-                            ],
-                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
+
+                      // IconButton(
+                      //   onPressed: () async {
+                      //     if (isBookmarked) {
+                      //       await bookmarkRepo.removeBookmark(widget.jobId);
+                      //     } else {
+                      //       await bookmarkRepo.addBookmark(widget.jobId);
+                      //     }
+
+                      //     setState(() {
+                      //       isBookmarked = !isBookmarked;
+                      //     });
+                      //   },
+
+                      //   icon: Icon(
+                      //     isBookmarked ? Icons.bookmark : Icons.bookmark_outline,
+                      //     size: 30,
+                      //     color: AppColors.primary,
+                      //   ),
+                      // ),
+                      widget.status.toLowerCase() == 'open'
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Container(
+                                height: 22,
+                                width: 55,
+                                decoration: BoxDecoration(
+                                  color: Colors.green.shade50,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    width: 1.2,
+                                    color: Colors.green.shade300,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 2,
+                                        ),
+                                        child: CircleAvatar(
+                                          backgroundColor:
+                                              Colors.green.shade600,
+                                          radius: 2,
+                                        ),
+                                      ),
+                                      CustomText(
+                                        text: 'Open',
+                                        color: Colors.green.shade600,
+                                        weight: FontWeight.w600,
+                                        size: 12,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Container(
+                                height: 22,
+                                width: 55,
+                                decoration: BoxDecoration(
+                                  color: Colors.red.shade50,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    width: 1.2,
+                                    color: Colors.red.shade300,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          right: 2,
+                                        ),
+                                        child: CircleAvatar(
+                                          backgroundColor: Colors.red.shade600,
+                                          radius: 2,
+                                        ),
+                                      ),
+                                      CustomText(
+                                        text: 'Closed',
+                                        color: Colors.red.shade600,
+                                        weight: FontWeight.w600,
+                                        size: 12,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ],
+                  ),
+                  SizedBox(height: 2),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                    child: Container(
+                      height: 1,
+                      width: double.infinity,
+                      color: Colors.grey.shade300,
                     ),
                   ),
 
-                  // IconButton(
-                  //   onPressed: () async {
-                  //     if (isBookmarked) {
-                  //       await bookmarkRepo.removeBookmark(widget.jobId);
-                  //     } else {
-                  //       await bookmarkRepo.addBookmark(widget.jobId);
-                  //     }
-
-                  //     setState(() {
-                  //       isBookmarked = !isBookmarked;
-                  //     });
-                  //   },
-
-                  //   icon: Icon(
-                  //     isBookmarked ? Icons.bookmark : Icons.bookmark_outline,
-                  //     size: 30,
-                  //     color: AppColors.primary,
-                  //   ),
-                  // ),
-                  widget.status.toLowerCase() == 'open'
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Container(
-                            height: 22,
-                            width: 55,
-                            decoration: BoxDecoration(
-                              color: Colors.green.shade50,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                width: 1.2,
-                                color: Colors.green.shade300,
-                              ),
-                            ),
-                            child: Center(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 2),
-                                    child: CircleAvatar(
-                                      backgroundColor: Colors.green.shade600,
-                                      radius: 2,
-                                    ),
-                                  ),
-                                  CustomText(
-                                    text: 'Open',
-                                    color: Colors.green.shade600,
-                                    weight: FontWeight.w600,
-                                    size: 12,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Container(
-                            height: 22,
-                            width: 55,
-                            decoration: BoxDecoration(
-                              color: Colors.red.shade50,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                width: 1.2,
-                                color: Colors.red.shade300,
-                              ),
-                            ),
-                            child: Center(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 2),
-                                    child: CircleAvatar(
-                                      backgroundColor: Colors.red.shade600,
-                                      radius: 2,
-                                    ),
-                                  ),
-                                  CustomText(
-                                    text: 'Closed',
-                                    color: Colors.red.shade600,
-                                    weight: FontWeight.w600,
-                                    size: 12,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                ],
-              ),
-              SizedBox(height: 2),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: Container(
-                  height: 1,
-                  width: double.infinity,
-                  color: Colors.grey.shade300,
-                ),
-              ),
-
-              Wrap(
-                spacing: 40,
-                runSpacing: 5,
-                children: [
-                  if (widget.location.isNotEmpty)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          color: Colors.grey,
-                          size: 19,
-                        ),
-                        CustomText(
-                          text: widget.location,
-                          color: Colors.grey,
-                          weight: FontWeight.w400,
-                          size: 15,
-                        ),
-                      ],
-                    ),
-
-                  if (widget.type.isNotEmpty)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CupertinoIcons.briefcase,
-                          size: 19,
-                          color: Colors.grey,
-                        ),
-                        SizedBox(width: 4),
-                        CustomText(
-                          text: widget.type,
-                          color: Colors.grey,
-                          weight: FontWeight.w400,
-                          size: 15,
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-
-              SizedBox(height: 6),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    spacing: 20,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 2),
-                        child: Icon(
-                          Icons.access_time_outlined,
-                          size: 20,
-                          color: Colors.grey,
+                      if (widget.location.isNotEmpty)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              color: Colors.grey,
+                              size: 19,
+                            ),
+                            SizedBox(width: 4),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: 160),
+                              child: CustomText(
+                                text: widget.location,
+                                color: Colors.grey,
+                                weight: FontWeight.w400,
+                                size: 15,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      CustomText(
-                        text: formatDate(widget.createdDate),
-                        color: Colors.grey,
-                        weight: FontWeight.w400,
-                        size: 14,
+
+                      if (widget.type.isNotEmpty)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.business_center,
+                              size: 19,
+                              color: Colors.grey,
+                            ),
+                            SizedBox(width: 4),
+                            CustomText(
+                              text: widget.type,
+                              color: Colors.grey,
+                              weight: FontWeight.w400,
+                              size: 15,
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+
+                  SizedBox(height: 6),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(right: 2),
+                            child: Icon(
+                              Icons.access_time_outlined,
+                              size: 20,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          CustomText(
+                            text: formatDate(widget.createdDate),
+                            color: Colors.grey,
+                            weight: FontWeight.w400,
+                            size: 14,
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),

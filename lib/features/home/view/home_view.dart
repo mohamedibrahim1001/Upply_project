@@ -224,9 +224,12 @@ class _HomeViewState extends State<HomeView> {
                                   background: Container(
                                     alignment: Alignment.centerLeft,
                                     padding: EdgeInsets.only(left: 20),
-                                    color: job.jobSource == 'external'
-                                        ? Colors.red.shade200
-                                        : Colors.green.shade400,
+                                    decoration: BoxDecoration(
+                                      color: job.jobSource == 'external'
+                                          ? Colors.red.shade200
+                                          : Colors.green.shade400,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
                                     child: Icon(
                                       CupertinoIcons.arrow_up_circle_fill,
                                       color: Colors.white,
@@ -236,7 +239,12 @@ class _HomeViewState extends State<HomeView> {
                                   secondaryBackground: Container(
                                     alignment: Alignment.centerRight,
                                     padding: EdgeInsets.only(right: 20),
-                                    color: Colors.grey.shade500,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade500,
+                                      borderRadius: BorderRadius.circular(
+                                        16,
+                                      ), 
+                                    ),
                                     child: Icon(
                                       Icons.bookmark,
                                       color: Colors.white,
@@ -324,7 +332,8 @@ class _HomeViewState extends State<HomeView> {
                                     type: job.type,
                                     model: job.model,
                                     createdDate: job.createdDate,
-                                    jobSource: (job.jobSource ?? 'internal').toLowerCase(),
+                                    jobSource: (job.jobSource ?? 'internal')
+                                        .toLowerCase(),
                                   ),
                                 ),
                               );
