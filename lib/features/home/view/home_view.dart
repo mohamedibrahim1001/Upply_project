@@ -7,6 +7,7 @@ import 'package:upply_app/features/home/data/job_model.dart';
 import 'package:upply_app/features/home/data/jobs_repo.dart';
 import 'package:upply_app/features/home/widget/job_card.dart';
 import 'package:upply_app/features/home/widget/search_field.dart';
+import 'package:upply_app/features/notifications/view/notification_view.dart';
 import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dart';
 
 import 'package:upply_app/features/profile/data/Profile_view_repo.dart';
@@ -150,27 +151,47 @@ class _HomeViewState extends State<HomeView> {
                                       ],
                                     ),
 
-                                    CircleAvatar(
-                                      radius: 22,
-                                      backgroundColor: Colors.white,
-                                      child: isLoadingUser
-                                          ? const SizedBox(
-                                              height: 15,
-                                              width: 15,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                              ),
-                                            )
-                                          : Text(
-                                              userName.isNotEmpty
-                                                  ? userName[0].toUpperCase()
-                                                  : '?',
-                                              style: TextStyle(
-                                                color: AppColors.primary,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 28,
-                                              ),
-                                            ),
+                                    // CircleAvatar(
+                                    //   radius: 22,
+                                    //   backgroundColor: Colors.white,
+                                    //   child: isLoadingUser
+                                    //       ? const SizedBox(
+                                    //           height: 15,
+                                    //           width: 15,
+                                    //           child: CircularProgressIndicator(
+                                    //             strokeWidth: 2,
+                                    //           ),
+                                    //         )
+                                    //       : Text(
+                                    //           userName.isNotEmpty
+                                    //               ? userName[0].toUpperCase()
+                                    //               : '?',
+                                    //           style: TextStyle(
+                                    //             color: AppColors.primary,
+                                    //             fontWeight: FontWeight.bold,
+                                    //             fontSize: 28,
+                                    //           ),
+                                    //         ),
+                                    // ),
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (v) {
+                                              return NotificationView();
+                                            },
+                                          ),
+                                        );
+                                      },
+                                      child: CircleAvatar(
+                                        radius: 20,
+                                        backgroundColor: Colors.white,
+                                        child: Icon(
+                                          CupertinoIcons.bell,
+                                          size: 26,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -241,9 +262,7 @@ class _HomeViewState extends State<HomeView> {
                                     padding: EdgeInsets.only(right: 20),
                                     decoration: BoxDecoration(
                                       color: Colors.grey.shade500,
-                                      borderRadius: BorderRadius.circular(
-                                        16,
-                                      ), 
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: Icon(
                                       Icons.bookmark,
