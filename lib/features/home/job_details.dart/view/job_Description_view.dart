@@ -26,7 +26,7 @@ class JobDescriptionView extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 15),
-                child: CustomText(text:description, color: Colors.black, weight: FontWeight.w400, size: 15),
+                child: CustomText(text:description, color: Colors.grey.shade700, weight: FontWeight.w500, size: 16),
               ),
             ],
           ),

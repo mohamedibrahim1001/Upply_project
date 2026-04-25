@@ -11,6 +11,7 @@ class JobDetailsModel {
   final String location;
   final String description;
   final String createdDate;
+  final String? jobSource;
   final List<SkillModel> skills;
 
   JobDetailsModel({
@@ -24,6 +25,7 @@ class JobDetailsModel {
     required this.location,
     required this.description,
     required this.createdDate,
+     this.jobSource,
     required this.skills,
   });
 
@@ -39,6 +41,7 @@ class JobDetailsModel {
       location: json['location'] ?? '',
       description: json['description'] ?? '',
       createdDate: json['createdDate'] ?? '',
+      jobSource: json['jobSource'] ?? '',
       skills: (json['skills'] as List)
           .map((e) => SkillModel.fromJson(e))
           .toList(),
