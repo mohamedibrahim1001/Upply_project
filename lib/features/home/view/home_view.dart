@@ -280,7 +280,7 @@ class _HomeViewState extends State<HomeView> {
                                         ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              "Applying to external jobs is not supported.",
+                                              "Open details to apply externally",
                                             ),
                                             backgroundColor: Colors.red,
                                           ),

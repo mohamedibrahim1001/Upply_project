@@ -452,7 +452,6 @@ class _ProfileViewState extends State<ProfileView> {
 
                                                       await getUser();
 
-                                                      
                                                       firstNameController
                                                           .clear();
                                                       lastNameController
@@ -790,9 +789,7 @@ class _ProfileViewState extends State<ProfileView> {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
 
-                                  color: Color(
-                                            0xff5845D0,
-                                          ).withOpacity(0.1),
+                                  color: Color(0xff5845D0).withOpacity(0.1),
                                 ),
                                 child: Row(
                                   children: [
@@ -988,125 +985,134 @@ class _ProfileViewState extends State<ProfileView> {
                             // ),
                             GestureDetector(
                               onTap: () {
-                                showDialog(
+                                showModalBottomSheet(
                                   context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
                                   builder: (context) {
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(16),
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(
+                                          context,
+                                        ).viewInsets.bottom,
                                       ),
                                       child: Container(
-                                        width: 400,
-                                        height: 250,
-
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height *
+                                              0.8,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(16),
+                                            topRight: Radius.circular(16),
                                           ),
                                         ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 22,
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
+                                        child: SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 22,
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                CustomText(
+                                                  text: 'Add Skill',
+                                                  color: AppColors.primary,
+                                                  weight: FontWeight.bold,
+                                                  size: 23,
+                                                ),
+                                                SizedBox(height: 15),
 
-                                            children: [
-                                              CustomText(
-                                                text: 'Add Skill',
-                                                color: AppColors.primary,
-                                                weight: FontWeight.bold,
-                                                size: 23,
-                                              ),
-                                              SizedBox(height: 15),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Skill Name',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'Skill Name',
+                                                      isPassword: false,
+                                                      controller:
+                                                          skillNameController,
+                                                      validatorText:
+                                                          'Skill Name is required',
+                                                    ),
+                                                  ],
+                                                ),
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Skill Name',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'Skill Name',
-                                                    isPassword: false,
-                                                    controller:
-                                                        skillNameController,
-                                                    validatorText:
-                                                        'Skill Name is required',
-                                                  ),
-                                                ],
-                                              ),
+                                                SizedBox(height: 25),
 
-                                              SizedBox(height: 25),
-
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  CustomButAddS(
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                    },
-                                                    backgroundColor:
-                                                        Colors.white,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Cancel',
-                                                    colorText:
-                                                        AppColors.primary,
-                                                  ),
-
-                                                  CustomButAddS(
-                                                    backgroundColor:
-                                                        AppColors.primary,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Add',
-                                                    colorText: Colors.white,
-                                                    onTap: () async {
-                                                      if (skillNameController
-                                                          .text
-                                                          .isNotEmpty) {
-                                                        await repo.addSkills([
-                                                          SkillModel(
-                                                            skillId: 0,
-                                                            skillName:
-                                                                skillNameController
-                                                                    .text,
-                                                          ),
-                                                        ]);
-
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    CustomButAddS(
+                                                      onTap: () {
                                                         Navigator.pop(context);
+                                                      },
+                                                      backgroundColor:
+                                                          Colors.white,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Cancel',
+                                                      colorText:
+                                                          AppColors.primary,
+                                                    ),
 
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          SnackBar(
-                                                            content: Text(
-                                                              "Skill added successfully",
+                                                    CustomButAddS(
+                                                      backgroundColor:
+                                                          AppColors.primary,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Add',
+                                                      colorText: Colors.white,
+                                                      onTap: () async {
+                                                        if (skillNameController
+                                                            .text
+                                                            .isNotEmpty) {
+                                                          await repo.addSkills([
+                                                            SkillModel(
+                                                              skillId: 0,
+                                                              skillName:
+                                                                  skillNameController
+                                                                      .text,
                                                             ),
-                                                          ),
-                                                        );
+                                                          ]);
 
-                                                        skillNameController
-                                                            .clear();
+                                                          Navigator.pop(
+                                                            context,
+                                                          );
 
-                                                        await getSkills();
-                                                      }
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                "Skill added successfully",
+                                                              ),
+                                                            ),
+                                                          );
+
+                                                          skillNameController
+                                                              .clear();
+
+                                                          await getSkills();
+                                                        }
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1164,173 +1170,183 @@ class _ProfileViewState extends State<ProfileView> {
                                       onTap: () {
                                         skillNameController.text =
                                             skill.skillName;
-                                        showDialog(
+                                        showModalBottomSheet(
                                           context: context,
+                                          isScrollControlled: true,
+                                          backgroundColor: Colors.transparent,
                                           builder: (context) {
-                                            return Dialog(
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadiusGeometry.circular(
-                                                      16,
-                                                    ),
+                                            return Padding(
+                                              padding: EdgeInsets.only(
+                                                bottom: MediaQuery.of(
+                                                  context,
+                                                ).viewInsets.bottom,
                                               ),
                                               child: Container(
-                                                width: 400,
-                                                height: 250,
-
+                                                constraints: BoxConstraints(
+                                                  maxHeight:
+                                                      MediaQuery.of(
+                                                        context,
+                                                      ).size.height *
+                                                      0.8,
+                                                ),
                                                 decoration: BoxDecoration(
                                                   color: Colors.white,
                                                   borderRadius:
-                                                      BorderRadius.circular(16),
+                                                      BorderRadius.only(
+                                                        topLeft:
+                                                            Radius.circular(16),
+                                                        topRight:
+                                                            Radius.circular(16),
+                                                      ),
                                                 ),
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 16,
-                                                        vertical: 22,
-                                                      ),
-                                                  child: Column(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
+                                                child: SingleChildScrollView(
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 16,
+                                                          vertical: 22,
+                                                        ),
+                                                    child: Column(
+                                                      children: [
+                                                        CustomText(
+                                                          text: 'Edit Skill',
+                                                          color:
+                                                              AppColors.primary,
+                                                          weight:
+                                                              FontWeight.bold,
+                                                          size: 23,
+                                                        ),
+                                                        SizedBox(height: 15),
 
-                                                    children: [
-                                                      CustomText(
-                                                        text: 'Edit Skill',
-                                                        color:
-                                                            AppColors.primary,
-                                                        weight: FontWeight.bold,
-                                                        size: 23,
-                                                      ),
-                                                      SizedBox(height: 15),
+                                                        Column(
+                                                          crossAxisAlignment:
+                                                              CrossAxisAlignment
+                                                                  .start,
+                                                          children: [
+                                                            CustomText(
+                                                              text:
+                                                                  'Skill Name',
+                                                              color:
+                                                                  Colors.black,
+                                                              weight: FontWeight
+                                                                  .w500,
+                                                              size: 18,
+                                                            ),
+                                                            CustomTextformfield(
+                                                              hint:
+                                                                  'Skill Name',
+                                                              isPassword: false,
+                                                              controller:
+                                                                  skillNameController,
+                                                              validatorText:
+                                                                  'Skill Name is required',
+                                                            ),
+                                                          ],
+                                                        ),
 
-                                                      Column(
-                                                        crossAxisAlignment:
-                                                            CrossAxisAlignment
-                                                                .start,
-                                                        children: [
-                                                          CustomText(
-                                                            text: 'Skill Name',
-                                                            color: Colors.black,
-                                                            weight:
-                                                                FontWeight.w500,
-                                                            size: 18,
-                                                          ),
-                                                          CustomTextformfield(
-                                                            hint: 'Skill Name',
-                                                            isPassword: false,
-                                                            controller:
-                                                                skillNameController,
-                                                            validatorText:
-                                                                'Skill Name is required',
-                                                          ),
-                                                        ],
-                                                      ),
+                                                        SizedBox(height: 25),
 
-                                                      SizedBox(height: 25),
-
-                                                      Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          CustomButAddS(
-                                                            onTap: () {
-                                                              Navigator.pop(
-                                                                context,
-                                                              );
-                                                            },
-                                                            backgroundColor:
-                                                                Colors.white,
-                                                            colorBorder:
-                                                                AppColors
-                                                                    .primary,
-                                                            Text: 'Cancel',
-                                                            colorText: AppColors
-                                                                .primary,
-                                                          ),
-                                                          CustomButAddS(
-                                                            backgroundColor:
-                                                                AppColors
-                                                                    .primary,
-                                                            colorBorder:
-                                                                AppColors
-                                                                    .primary,
-                                                            Text: 'Delete',
-                                                            colorText:
-                                                                Colors.white,
-                                                            onTap: () {
-                                                              showDialog(
-                                                                context:
-                                                                    context,
-                                                                builder: (_) => AlertDialog(
-                                                                  title: Text(
-                                                                    "Confirm Delete",
-                                                                    style: TextStyle(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w500,
+                                                        Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
+                                                          children: [
+                                                            CustomButAddS(
+                                                              onTap: () {
+                                                                Navigator.pop(
+                                                                  context,
+                                                                );
+                                                              },
+                                                              backgroundColor:
+                                                                  Colors.white,
+                                                              colorBorder:
+                                                                  AppColors
+                                                                      .primary,
+                                                              Text: 'Cancel',
+                                                              colorText:
+                                                                  AppColors
+                                                                      .primary,
+                                                            ),
+                                                            CustomButAddS(
+                                                              backgroundColor:
+                                                                  AppColors
+                                                                      .primary,
+                                                              colorBorder:
+                                                                  AppColors
+                                                                      .primary,
+                                                              Text: 'Delete',
+                                                              colorText:
+                                                                  Colors.white,
+                                                              onTap: () {
+                                                                showDialog(
+                                                                  context:
+                                                                      context,
+                                                                  builder: (_) => AlertDialog(
+                                                                    title: Text(
+                                                                      "Confirm Delete",
+                                                                      style: TextStyle(
+                                                                        fontWeight:
+                                                                            FontWeight.w500,
+                                                                      ),
                                                                     ),
-                                                                  ),
-                                                                  content: Text(
-                                                                    "Are you sure you want to delete this skill?",
-                                                                    style: TextStyle(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w500,
+                                                                    content: Text(
+                                                                      "Are you sure you want to delete this skill?",
+                                                                      style: TextStyle(
+                                                                        fontWeight:
+                                                                            FontWeight.w500,
+                                                                      ),
                                                                     ),
-                                                                  ),
-                                                                  actions: [
-                                                                    TextButton(
-                                                                      onPressed: () =>
+                                                                    actions: [
+                                                                      TextButton(
+                                                                        onPressed: () =>
+                                                                            Navigator.pop(
+                                                                              context,
+                                                                            ),
+                                                                        child: Text(
+                                                                          "Cancel",
+                                                                        ),
+                                                                      ),
+                                                                      TextButton(
+                                                                        onPressed: () async {
+                                                                          await repo.deleteSkill(
+                                                                            skill.skillId!,
+                                                                          );
+
+                                                                          ScaffoldMessenger.of(
+                                                                            context,
+                                                                          ).showSnackBar(
+                                                                            SnackBar(
+                                                                              content: Text(
+                                                                                "Deleted successfully",
+                                                                              ),
+                                                                            ),
+                                                                          );
+
                                                                           Navigator.pop(
                                                                             context,
-                                                                          ),
-                                                                      child: Text(
-                                                                        "Cancel",
+                                                                          ); // confirm
+                                                                          Navigator.pop(
+                                                                            context,
+                                                                          ); // dialog
+
+                                                                          skillNameController
+                                                                              .clear();
+
+                                                                          await getSkills();
+                                                                        },
+                                                                        child: Text(
+                                                                          "Delete",
+                                                                        ),
                                                                       ),
-                                                                    ),
-                                                                    TextButton(
-                                                                      onPressed: () async {
-                                                                        await repo.deleteSkill(
-                                                                          skill
-                                                                              .skillId!,
-                                                                        );
-
-                                                                        ScaffoldMessenger.of(
-                                                                          context,
-                                                                        ).showSnackBar(
-                                                                          SnackBar(
-                                                                            content: Text(
-                                                                              "Deleted successfully",
-                                                                            ),
-                                                                          ),
-                                                                        );
-
-                                                                        Navigator.pop(
-                                                                          context,
-                                                                        ); // confirm
-                                                                        Navigator.pop(
-                                                                          context,
-                                                                        ); // dialog
-
-                                                                        skillNameController
-                                                                            .clear();
-
-                                                                        await getSkills();
-                                                                      },
-                                                                      child: Text(
-                                                                        "Delete",
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ],
+                                                                    ],
+                                                                  ),
+                                                                );
+                                                              },
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -1409,257 +1425,267 @@ class _ProfileViewState extends State<ProfileView> {
                             // ),
                             GestureDetector(
                               onTap: () {
-                                showDialog(
+                                showModalBottomSheet(
                                   context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
                                   builder: (context) {
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(16),
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(
+                                          context,
+                                        ).viewInsets.bottom,
                                       ),
                                       child: Container(
-                                        width: 400,
-                                        height: 650,
-
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height *
+                                              0.8,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(16),
+                                            topRight: Radius.circular(16),
                                           ),
                                         ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 22,
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
+                                        child: SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 22,
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                CustomText(
+                                                  text: 'Add Experience',
+                                                  color: AppColors.primary,
+                                                  weight: FontWeight.bold,
+                                                  size: 23,
+                                                ),
+                                                SizedBox(height: 15),
 
-                                            children: [
-                                              CustomText(
-                                                text: 'Add Experience',
-                                                color: AppColors.primary,
-                                                weight: FontWeight.bold,
-                                                size: 23,
-                                              ),
-                                              SizedBox(height: 15),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Job Title',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'Job title',
+                                                      isPassword: false,
+                                                      controller:
+                                                          jobTitleController,
+                                                      validatorText:
+                                                          'Job Title is required',
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Job Title',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'Job title',
-                                                    isPassword: false,
-                                                    controller:
-                                                        jobTitleController,
-                                                    validatorText:
-                                                        'Job Title is required',
+                                                      maxLine: 1,
+                                                    ),
+                                                  ],
+                                                ),
 
-                                                    maxLine: 1,
-                                                  ),
-                                                ],
-                                              ),
+                                                SizedBox(height: 15),
 
-                                              SizedBox(height: 15),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Organization',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'Organization',
+                                                      isPassword: false,
+                                                      controller:
+                                                          organizationController,
+                                                      validatorText:
+                                                          'Organization Name is required',
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Organization',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'Organization',
-                                                    isPassword: false,
-                                                    controller:
-                                                        organizationController,
-                                                    validatorText:
-                                                        'Organization Name is required',
+                                                      maxLine: 1,
+                                                    ),
+                                                  ],
+                                                ),
 
-                                                    maxLine: 1,
-                                                  ),
-                                                ],
-                                              ),
+                                                SizedBox(height: 15),
 
-                                              SizedBox(height: 15),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Start date',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomDateTextformfield(
+                                                      hint: 'Select date',
+                                                      controller:
+                                                          startDateController,
+                                                      validatorText:
+                                                          'Start Date is required',
+                                                      onDateSelected: (date) {
+                                                        startDateIso = date
+                                                            .toIso8601String();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Start date',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomDateTextformfield(
-                                                    hint: 'Select date',
-                                                    controller:
-                                                        startDateController,
-                                                    validatorText:
-                                                        'Start Date is required',
-                                                    onDateSelected: (date) {
-                                                      startDateIso = date
-                                                          .toIso8601String();
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
+                                                SizedBox(height: 15),
 
-                                              SizedBox(height: 15),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'End date',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomDateTextformfield(
+                                                      hint: 'Select date',
+                                                      controller:
+                                                          endDateController,
+                                                      validatorText:
+                                                          'End Date is required',
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'End date',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomDateTextformfield(
-                                                    hint: 'Select date',
-                                                    controller:
-                                                        endDateController,
-                                                    validatorText:
-                                                        'End Date is required',
+                                                      onDateSelected: (date) {
+                                                        endDateIso = date
+                                                            .toIso8601String();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
 
-                                                    onDateSelected: (date) {
-                                                      endDateIso = date
-                                                          .toIso8601String();
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
+                                                SizedBox(height: 15),
 
-                                              SizedBox(height: 15),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Description',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint:
+                                                          'enter your experience description ...',
+                                                      isPassword: false,
+                                                      controller:
+                                                          descriptionController,
+                                                      validatorText:
+                                                          'Description is required',
+                                                      maxLine: 4,
+                                                      sizeBorder: 14,
+                                                    ),
+                                                  ],
+                                                ),
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Description',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint:
-                                                        'enter your experience description ...',
-                                                    isPassword: false,
-                                                    controller:
-                                                        descriptionController,
-                                                    validatorText:
-                                                        'Description is required',
-                                                    maxLine: 4,
-                                                    sizeBorder: 14,
-                                                  ),
-                                                ],
-                                              ),
+                                                SizedBox(height: 25),
 
-                                              SizedBox(height: 25),
-
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  CustomButAddS(
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                    },
-                                                    backgroundColor:
-                                                        Colors.white,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Cancel',
-                                                    colorText:
-                                                        AppColors.primary,
-                                                  ),
-
-                                                  CustomButAddS(
-                                                    backgroundColor:
-                                                        AppColors.primary,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Add',
-                                                    colorText: Colors.white,
-
-                                                    onTap: () async {
-                                                      if (jobTitleController
-                                                              .text
-                                                              .isNotEmpty &&
-                                                          organizationController
-                                                              .text
-                                                              .isNotEmpty &&
-                                                          startDateController
-                                                              .text
-                                                              .isNotEmpty &&
-                                                          endDateController
-                                                              .text
-                                                              .isNotEmpty &&
-                                                          descriptionController
-                                                              .text
-                                                              .isNotEmpty) {
-                                                        await repo.addExperiences([
-                                                          ExperienceModel(
-                                                            0,
-                                                            jobTitleController
-                                                                .text,
-                                                            organizationController
-                                                                .text,
-                                                            startDateIso ?? "",
-                                                            endDateIso ?? "",
-                                                            descriptionController
-                                                                .text,
-                                                          ),
-                                                        ]);
-
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    CustomButAddS(
+                                                      onTap: () {
                                                         Navigator.pop(context);
+                                                      },
+                                                      backgroundColor:
+                                                          Colors.white,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Cancel',
+                                                      colorText:
+                                                          AppColors.primary,
+                                                    ),
 
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          SnackBar(
-                                                            content: Text(
-                                                              "Experience added successfully",
+                                                    CustomButAddS(
+                                                      backgroundColor:
+                                                          AppColors.primary,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Add',
+                                                      colorText: Colors.white,
+
+                                                      onTap: () async {
+                                                        if (jobTitleController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            organizationController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            startDateController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            endDateController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            descriptionController
+                                                                .text
+                                                                .isNotEmpty) {
+                                                          await repo.addExperiences([
+                                                            ExperienceModel(
+                                                              0,
+                                                              jobTitleController
+                                                                  .text,
+                                                              organizationController
+                                                                  .text,
+                                                              startDateIso ??
+                                                                  "",
+                                                              endDateIso ?? "",
+                                                              descriptionController
+                                                                  .text,
                                                             ),
-                                                          ),
-                                                        );
+                                                          ]);
 
-                                                        jobTitleController
-                                                            .clear();
-                                                        organizationController
-                                                            .clear();
-                                                        startDateController
-                                                            .clear();
-                                                        endDateController
-                                                            .clear();
-                                                        descriptionController
-                                                            .clear();
+                                                          Navigator.pop(
+                                                            context,
+                                                          );
 
-                                                        await getExperiences();
-                                                      }
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                "Experience added successfully",
+                                                              ),
+                                                            ),
+                                                          );
+
+                                                          jobTitleController
+                                                              .clear();
+                                                          organizationController
+                                                              .clear();
+                                                          startDateController
+                                                              .clear();
+                                                          endDateController
+                                                              .clear();
+                                                          descriptionController
+                                                              .clear();
+
+                                                          await getExperiences();
+                                                        }
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1771,359 +1797,388 @@ class _ProfileViewState extends State<ProfileView> {
                                                     startDateIso =
                                                         exp.startDate;
                                                     endDateIso = exp.endDate;
-                                                    showDialog(
+                                                    showModalBottomSheet(
                                                       context: context,
+                                                      isScrollControlled: true,
+                                                      backgroundColor:
+                                                          Colors.transparent,
                                                       builder: (context) {
-                                                        return Dialog(
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius:
-                                                                BorderRadiusGeometry.circular(
-                                                                  16,
-                                                                ),
+                                                        return Padding(
+                                                          padding: EdgeInsets.only(
+                                                            bottom:
+                                                                MediaQuery.of(
+                                                                      context,
+                                                                    )
+                                                                    .viewInsets
+                                                                    .bottom,
                                                           ),
                                                           child: Container(
-                                                            width: 400,
-                                                            height: 650,
-
-                                                            decoration:
-                                                                BoxDecoration(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                        16,
-                                                                      ),
-                                                                ),
-                                                            child: Padding(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    horizontal:
-                                                                        16,
-                                                                    vertical:
-                                                                        22,
+                                                            constraints: BoxConstraints(
+                                                              maxHeight:
+                                                                  MediaQuery.of(
+                                                                        context,
+                                                                      )
+                                                                      .size
+                                                                      .height *
+                                                                  0.8,
+                                                            ),
+                                                            decoration: BoxDecoration(
+                                                              color:
+                                                                  Colors.white,
+                                                              borderRadius:
+                                                                  BorderRadius.only(
+                                                                    topLeft:
+                                                                        Radius.circular(
+                                                                          16,
+                                                                        ),
+                                                                    topRight:
+                                                                        Radius.circular(
+                                                                          16,
+                                                                        ),
                                                                   ),
-                                                              child: Column(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .start,
+                                                            ),
+                                                            child: SingleChildScrollView(
+                                                              child: Padding(
+                                                                padding:
+                                                                    const EdgeInsets.symmetric(
+                                                                      horizontal:
+                                                                          16,
+                                                                      vertical:
+                                                                          22,
+                                                                    ),
+                                                                child: Column(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .start,
+                                                                  children: [
+                                                                    CustomText(
+                                                                      text:
+                                                                          'Edit Experience',
+                                                                      color: AppColors
+                                                                          .primary,
+                                                                      weight: FontWeight
+                                                                          .bold,
+                                                                      size: 23,
+                                                                    ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
 
-                                                                children: [
-                                                                  CustomText(
-                                                                    text:
-                                                                        'Edit Experience',
-                                                                    color: AppColors
-                                                                        .primary,
-                                                                    weight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    size: 23,
-                                                                  ),
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Job Title',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'Job title',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              jobTitleController,
+                                                                          validatorText:
+                                                                              'Job Title is required',
 
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'Job Title',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      CustomTextformfield(
-                                                                        hint:
-                                                                            'Job title',
-                                                                        isPassword:
-                                                                            false,
-                                                                        controller:
-                                                                            jobTitleController,
-                                                                        validatorText:
-                                                                            'Job Title is required',
+                                                                          maxLine:
+                                                                              1,
+                                                                        ),
+                                                                      ],
+                                                                    ),
 
-                                                                        maxLine:
-                                                                            1,
-                                                                      ),
-                                                                    ],
-                                                                  ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
 
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Organization',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'Organization',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              organizationController,
+                                                                          validatorText:
+                                                                              'Organization Name is required',
 
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'Organization',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      CustomTextformfield(
-                                                                        hint:
-                                                                            'Organization',
-                                                                        isPassword:
-                                                                            false,
-                                                                        controller:
-                                                                            organizationController,
-                                                                        validatorText:
-                                                                            'Organization Name is required',
+                                                                          maxLine:
+                                                                              1,
+                                                                        ),
+                                                                      ],
+                                                                    ),
 
-                                                                        maxLine:
-                                                                            1,
-                                                                      ),
-                                                                    ],
-                                                                  ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
 
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Start date',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomDateTextformfield(
+                                                                          hint:
+                                                                              'Select date',
+                                                                          controller:
+                                                                              startDateController,
+                                                                          validatorText:
+                                                                              'Start Date is required',
+                                                                          onDateSelected:
+                                                                              (
+                                                                                date,
+                                                                              ) {
+                                                                                startDateIso = date.toIso8601String();
+                                                                              },
+                                                                        ),
+                                                                      ],
+                                                                    ),
 
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'Start date',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      CustomDateTextformfield(
-                                                                        hint:
-                                                                            'Select date',
-                                                                        controller:
-                                                                            startDateController,
-                                                                        validatorText:
-                                                                            'Start Date is required',
-                                                                        onDateSelected: (date) {
-                                                                          startDateIso =
-                                                                              date.toIso8601String();
-                                                                        },
-                                                                      ),
-                                                                    ],
-                                                                  ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
 
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'End date',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomDateTextformfield(
+                                                                          hint:
+                                                                              'Select date',
+                                                                          controller:
+                                                                              endDateController,
+                                                                          validatorText:
+                                                                              'End Date is required',
 
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'End date',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      CustomDateTextformfield(
-                                                                        hint:
-                                                                            'Select date',
-                                                                        controller:
-                                                                            endDateController,
-                                                                        validatorText:
-                                                                            'End Date is required',
+                                                                          onDateSelected:
+                                                                              (
+                                                                                date,
+                                                                              ) {
+                                                                                endDateIso = date.toIso8601String();
+                                                                              },
+                                                                        ),
+                                                                      ],
+                                                                    ),
 
-                                                                        onDateSelected: (date) {
-                                                                          endDateIso =
-                                                                              date.toIso8601String();
-                                                                        },
-                                                                      ),
-                                                                    ],
-                                                                  ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
 
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Description',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          hint:
+                                                                              'enter your experience description ...',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              descriptionController,
+                                                                          validatorText:
+                                                                              'Description is required',
+                                                                          maxLine:
+                                                                              4,
+                                                                          sizeBorder:
+                                                                              14,
+                                                                        ),
+                                                                      ],
+                                                                    ),
 
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'Description',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      CustomTextformfield(
-                                                                        hint:
-                                                                            'enter your experience description ...',
-                                                                        isPassword:
-                                                                            false,
-                                                                        controller:
-                                                                            descriptionController,
-                                                                        validatorText:
-                                                                            'Description is required',
-                                                                        maxLine:
-                                                                            4,
-                                                                        sizeBorder:
-                                                                            14,
-                                                                      ),
-                                                                    ],
-                                                                  ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          25,
+                                                                    ),
 
-                                                                  SizedBox(
-                                                                    height: 25,
-                                                                  ),
-
-                                                                  Row(
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .spaceBetween,
-                                                                    children: [
-                                                                      CustomButAddS(
-                                                                        backgroundColor:
-                                                                            Colors.white,
-                                                                        colorBorder:
-                                                                            AppColors.primary,
-                                                                        Text:
-                                                                            'Delete',
-                                                                        colorText:
-                                                                            AppColors.primary,
-                                                                        ////
-                                                                        onTap: () {
-                                                                          showDialog(
-                                                                            context:
-                                                                                context,
-                                                                            builder: (_) => AlertDialog(
-                                                                              title: Text(
-                                                                                "Confirm Delete",
-                                                                                style: TextStyle(
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                ),
-                                                                              ),
-                                                                              content: Text(
-                                                                                "Are you sure you want to delete this experience?",
-                                                                                style: TextStyle(
-                                                                                  fontWeight: FontWeight.w500,
-                                                                                ),
-                                                                              ),
-                                                                              actions: [
-                                                                                TextButton(
-                                                                                  onPressed: () => Navigator.pop(
-                                                                                    context,
-                                                                                  ),
-                                                                                  child: Text(
-                                                                                    "Cancel",
-                                                                                  ),
-                                                                                ),
-                                                                                TextButton(
-                                                                                  onPressed: () async {
-                                                                                    await repo.deleteExperience(
-                                                                                      exp.id,
-                                                                                    );
-
-                                                                                    ScaffoldMessenger.of(
-                                                                                      context,
-                                                                                    ).showSnackBar(
-                                                                                      SnackBar(
-                                                                                        content: Text(
-                                                                                          "Deleted successfully",
+                                                                    Row(
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .spaceBetween,
+                                                                      children: [
+                                                                        CustomButAddS(
+                                                                          backgroundColor:
+                                                                              Colors.white,
+                                                                          colorBorder:
+                                                                              AppColors.primary,
+                                                                          Text:
+                                                                              'Delete',
+                                                                          colorText:
+                                                                              AppColors.primary,
+                                                                          ////
+                                                                          onTap: () {
+                                                                            showDialog(
+                                                                              context: context,
+                                                                              builder:
+                                                                                  (
+                                                                                    _,
+                                                                                  ) => AlertDialog(
+                                                                                    title: Text(
+                                                                                      "Confirm Delete",
+                                                                                      style: TextStyle(
+                                                                                        fontWeight: FontWeight.w500,
+                                                                                      ),
+                                                                                    ),
+                                                                                    content: Text(
+                                                                                      "Are you sure you want to delete this experience?",
+                                                                                      style: TextStyle(
+                                                                                        fontWeight: FontWeight.w500,
+                                                                                      ),
+                                                                                    ),
+                                                                                    actions: [
+                                                                                      TextButton(
+                                                                                        onPressed: () => Navigator.pop(
+                                                                                          context,
+                                                                                        ),
+                                                                                        child: Text(
+                                                                                          "Cancel",
                                                                                         ),
                                                                                       ),
-                                                                                    );
+                                                                                      TextButton(
+                                                                                        onPressed: () async {
+                                                                                          await repo.deleteExperience(
+                                                                                            exp.id,
+                                                                                          );
 
-                                                                                    Navigator.pop(
-                                                                                      context,
-                                                                                    ); // confirm
-                                                                                    Navigator.pop(
-                                                                                      context,
-                                                                                    ); // dialog
+                                                                                          ScaffoldMessenger.of(
+                                                                                            context,
+                                                                                          ).showSnackBar(
+                                                                                            SnackBar(
+                                                                                              content: Text(
+                                                                                                "Deleted successfully",
+                                                                                              ),
+                                                                                            ),
+                                                                                          );
 
-                                                                                    // 🔥 clear
-                                                                                    jobTitleController.clear();
-                                                                                    organizationController.clear();
-                                                                                    startDateController.clear();
-                                                                                    endDateController.clear();
-                                                                                    descriptionController.clear();
+                                                                                          Navigator.pop(
+                                                                                            context,
+                                                                                          ); // confirm
+                                                                                          Navigator.pop(
+                                                                                            context,
+                                                                                          ); // dialog
 
-                                                                                    await getExperiences();
-                                                                                  },
-                                                                                  child: Text(
-                                                                                    "Delete",
+                                                                                          // 🔥 clear
+                                                                                          jobTitleController.clear();
+                                                                                          organizationController.clear();
+                                                                                          startDateController.clear();
+                                                                                          endDateController.clear();
+                                                                                          descriptionController.clear();
+
+                                                                                          await getExperiences();
+                                                                                        },
+                                                                                        child: Text(
+                                                                                          "Delete",
+                                                                                        ),
+                                                                                      ),
+                                                                                    ],
                                                                                   ),
-                                                                                ),
-                                                                              ],
-                                                                            ),
-                                                                          );
-                                                                        },
-                                                                      ),
+                                                                            );
+                                                                          },
+                                                                        ),
 
-                                                                      CustomButAddS(
-                                                                        backgroundColor:
-                                                                            AppColors.primary,
-                                                                        colorBorder:
-                                                                            AppColors.primary,
-                                                                        Text:
-                                                                            'Update',
-                                                                        colorText:
-                                                                            Colors.white,
-                                                                        onTap: () async {
-                                                                          await repo.updateExperience(
-                                                                            exp.id,
-                                                                            ExperienceModel(
+                                                                        CustomButAddS(
+                                                                          backgroundColor:
+                                                                              AppColors.primary,
+                                                                          colorBorder:
+                                                                              AppColors.primary,
+                                                                          Text:
+                                                                              'Update',
+                                                                          colorText:
+                                                                              Colors.white,
+                                                                          onTap: () async {
+                                                                            await repo.updateExperience(
                                                                               exp.id,
-                                                                              jobTitleController.text,
-                                                                              organizationController.text,
-                                                                              startDateIso ??
-                                                                                  "",
-                                                                              endDateIso ??
-                                                                                  "",
-                                                                              descriptionController.text,
-                                                                            ),
-                                                                          );
-
-                                                                          Navigator.pop(
-                                                                            context,
-                                                                          );
-
-                                                                          ScaffoldMessenger.of(
-                                                                            context,
-                                                                          ).showSnackBar(
-                                                                            SnackBar(
-                                                                              content: Text(
-                                                                                "Updated successfully",
+                                                                              ExperienceModel(
+                                                                                exp.id,
+                                                                                jobTitleController.text,
+                                                                                organizationController.text,
+                                                                                startDateIso ??
+                                                                                    "",
+                                                                                endDateIso ??
+                                                                                    "",
+                                                                                descriptionController.text,
                                                                               ),
-                                                                            ),
-                                                                          );
+                                                                            );
 
-                                                                          await getExperiences();
-                                                                        },
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ],
+                                                                            Navigator.pop(
+                                                                              context,
+                                                                            );
+
+                                                                            ScaffoldMessenger.of(
+                                                                              context,
+                                                                            ).showSnackBar(
+                                                                              SnackBar(
+                                                                                content: Text(
+                                                                                  "Updated successfully",
+                                                                                ),
+                                                                              ),
+                                                                            );
+
+                                                                            await getExperiences();
+                                                                          },
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ],
+                                                                ),
                                                               ),
                                                             ),
                                                           ),
@@ -2244,34 +2299,41 @@ class _ProfileViewState extends State<ProfileView> {
                             // ),
                             GestureDetector(
                               onTap: () {
-                                showDialog(
+                                showModalBottomSheet(
                                   context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
                                   builder: (context) {
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(16),
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(
+                                          context,
+                                        ).viewInsets.bottom,
                                       ),
                                       child: Container(
-                                        width: 400,
-                                        height: 650,
-
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height *
+                                              0.8,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(16),
+                                            topRight: Radius.circular(16),
                                           ),
                                         ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 22,
-                                          ),
-                                          child: SingleChildScrollView(
+                                        child: SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 22,
+                                            ),
                                             child: Column(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.start,
-
                                               children: [
                                                 CustomText(
                                                   text: 'Add Project',
@@ -2650,43 +2712,59 @@ class _ProfileViewState extends State<ProfileView> {
                                                         project.startDate;
                                                     endDateProIso =
                                                         project.endDate;
-                                                    showDialog(
+                                                    showModalBottomSheet(
                                                       context: context,
+                                                      isScrollControlled: true,
+                                                      backgroundColor:
+                                                          Colors.transparent,
                                                       builder: (context) {
-                                                        return Dialog(
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius:
-                                                                BorderRadiusGeometry.circular(
-                                                                  16,
-                                                                ),
+                                                        return Padding(
+                                                          padding: EdgeInsets.only(
+                                                            bottom:
+                                                                MediaQuery.of(
+                                                                      context,
+                                                                    )
+                                                                    .viewInsets
+                                                                    .bottom,
                                                           ),
                                                           child: Container(
-                                                            width: 400,
-                                                            height: 650,
-
-                                                            decoration:
-                                                                BoxDecoration(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                        16,
-                                                                      ),
-                                                                ),
-                                                            child: Padding(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    horizontal:
-                                                                        16,
-                                                                    vertical:
-                                                                        22,
+                                                            constraints: BoxConstraints(
+                                                              maxHeight:
+                                                                  MediaQuery.of(
+                                                                        context,
+                                                                      )
+                                                                      .size
+                                                                      .height *
+                                                                  0.8,
+                                                            ),
+                                                            decoration: BoxDecoration(
+                                                              color:
+                                                                  Colors.white,
+                                                              borderRadius:
+                                                                  BorderRadius.only(
+                                                                    topLeft:
+                                                                        Radius.circular(
+                                                                          16,
+                                                                        ),
+                                                                    topRight:
+                                                                        Radius.circular(
+                                                                          16,
+                                                                        ),
                                                                   ),
-                                                              child: SingleChildScrollView(
+                                                            ),
+                                                            child: SingleChildScrollView(
+                                                              child: Padding(
+                                                                padding:
+                                                                    const EdgeInsets.symmetric(
+                                                                      horizontal:
+                                                                          16,
+                                                                      vertical:
+                                                                          22,
+                                                                    ),
                                                                 child: Column(
                                                                   mainAxisAlignment:
                                                                       MainAxisAlignment
                                                                           .start,
-
                                                                   children: [
                                                                     CustomText(
                                                                       text:
@@ -3153,25 +3231,33 @@ class _ProfileViewState extends State<ProfileView> {
                               onTap: () {
                                 selectedCategory = null;
                                 urlController.clear();
-                                showDialog(
+                                showModalBottomSheet(
                                   context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
                                   builder: (context) {
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(16),
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(
+                                          context,
+                                        ).viewInsets.bottom,
                                       ),
-                                      child: SingleChildScrollView(
-                                        child: Container(
-                                          width: 400,
-                                          height: 320,
-                                        
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(
-                                              16,
-                                            ),
+                                      child: Container(
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height *
+                                              0.8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(16),
+                                            topRight: Radius.circular(16),
                                           ),
+                                        ),
+                                        child: SingleChildScrollView(
                                           child: Padding(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 16,
@@ -3180,7 +3266,6 @@ class _ProfileViewState extends State<ProfileView> {
                                             child: Column(
                                               mainAxisAlignment:
                                                   MainAxisAlignment.start,
-                                        
                                               children: [
                                                 CustomText(
                                                   text: 'Add Link',
@@ -3189,7 +3274,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                   size: 23,
                                                 ),
                                                 SizedBox(height: 15),
-                                        
+
                                                 Column(
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
@@ -3259,9 +3344,9 @@ class _ProfileViewState extends State<ProfileView> {
                                                     ),
                                                   ],
                                                 ),
-                                        
+
                                                 SizedBox(height: 15),
-                                        
+
                                                 Column(
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
@@ -3282,9 +3367,9 @@ class _ProfileViewState extends State<ProfileView> {
                                                     ),
                                                   ],
                                                 ),
-                                        
+
                                                 SizedBox(height: 25),
-                                        
+
                                                 Row(
                                                   mainAxisAlignment:
                                                       MainAxisAlignment
@@ -3302,7 +3387,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                       colorText:
                                                           AppColors.primary,
                                                     ),
-                                        
+
                                                     CustomButAddS(
                                                       backgroundColor:
                                                           AppColors.primary,
@@ -3321,12 +3406,15 @@ class _ProfileViewState extends State<ProfileView> {
                                                               0,
                                                               selectedCategory ??
                                                                   "",
-                                                              urlController.text,
+                                                              urlController
+                                                                  .text,
                                                             ),
                                                           ]);
-                                        
-                                                          Navigator.pop(context);
-                                        
+
+                                                          Navigator.pop(
+                                                            context,
+                                                          );
+
                                                           ScaffoldMessenger.of(
                                                             context,
                                                           ).showSnackBar(
@@ -3336,10 +3424,11 @@ class _ProfileViewState extends State<ProfileView> {
                                                               ),
                                                             ),
                                                           );
-                                        
+
                                                           urlController.clear();
-                                                          selectedCategory = null;
-                                        
+                                                          selectedCategory =
+                                                              null;
+
                                                           await getLinks();
                                                         }
                                                       },
@@ -3446,306 +3535,331 @@ class _ProfileViewState extends State<ProfileView> {
                                                         link.category;
                                                     urlController.text =
                                                         link.url;
-                                                    showDialog(
+                                                    showModalBottomSheet(
                                                       context: context,
+                                                      isScrollControlled: true,
+                                                      backgroundColor:
+                                                          Colors.transparent,
                                                       builder: (context) {
-                                                        return Dialog(
-                                                          shape: RoundedRectangleBorder(
-                                                            borderRadius:
-                                                                BorderRadiusGeometry.circular(
-                                                                  16,
-                                                                ),
+                                                        return Padding(
+                                                          padding: EdgeInsets.only(
+                                                            bottom:
+                                                                MediaQuery.of(
+                                                                      context,
+                                                                    )
+                                                                    .viewInsets
+                                                                    .bottom,
                                                           ),
                                                           child: Container(
-                                                            width: 400,
-                                                            height: 320,
-
-                                                            decoration:
-                                                                BoxDecoration(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  borderRadius:
-                                                                      BorderRadius.circular(
-                                                                        16,
-                                                                      ),
-                                                                ),
-                                                            child: Padding(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    horizontal:
-                                                                        16,
-                                                                    vertical:
-                                                                        22,
-                                                                  ),
-                                                              child: Column(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .start,
-
-                                                                children: [
-                                                                  CustomText(
-                                                                    text:
-                                                                        'Edit Link',
-                                                                    color: AppColors
-                                                                        .primary,
-                                                                    weight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                    size: 23,
-                                                                  ),
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
-
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'Category',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      DropdownButtonFormField<
-                                                                        String
-                                                                      >(
-                                                                        value:
-                                                                            [
-                                                                              "GITHUB",
-                                                                              "LINKEDIN",
-                                                                              "BEHANCE",
-                                                                              "DRIBBBLE",
-                                                                              "PORTFOLIO",
-                                                                              "MEDIUM",
-                                                                              "DISCORD",
-                                                                              "STACKOVERFLOW",
-                                                                              "GITLAB",
-                                                                              "TWITTER",
-                                                                              "FACEBOOK",
-                                                                            ].contains(
-                                                                              selectedCategory,
-                                                                            )
-                                                                            ? selectedCategory
-                                                                            : null,
-                                                                        hint: Text(
-                                                                          "Select Category",
+                                                            constraints: BoxConstraints(
+                                                              maxHeight:
+                                                                  MediaQuery.of(
+                                                                        context,
+                                                                      )
+                                                                      .size
+                                                                      .height *
+                                                                  0.8,
+                                                            ),
+                                                            decoration: BoxDecoration(
+                                                              color:
+                                                                  Colors.white,
+                                                              borderRadius:
+                                                                  BorderRadius.only(
+                                                                    topLeft:
+                                                                        Radius.circular(
+                                                                          16,
                                                                         ),
-                                                                        items:
-                                                                            [
-                                                                              "GITHUB",
-                                                                              "LINKEDIN",
-                                                                              "BEHANCE",
-                                                                              "DRIBBBLE",
-                                                                              "PORTFOLIO",
-                                                                              "MEDIUM",
-                                                                              "DISCORD",
-                                                                              "STACKOVERFLOW",
-                                                                              "GITLAB",
-                                                                              "TWITTER",
-                                                                              "FACEBOOK",
-                                                                            ].map((
-                                                                              item,
-                                                                            ) {
-                                                                              return DropdownMenuItem(
-                                                                                value: item,
-                                                                                child: Text(
-                                                                                  item[0] +
-                                                                                      item
-                                                                                          .substring(
-                                                                                            1,
-                                                                                          )
-                                                                                          .toLowerCase(),
-                                                                                ),
-                                                                              );
-                                                                            }).toList(),
-                                                                        onChanged: (value) {
-                                                                          setState(
-                                                                            () {
-                                                                              selectedCategory = value;
-                                                                            },
-                                                                          );
-                                                                        },
-                                                                      ),
-                                                                    ],
+                                                                    topRight:
+                                                                        Radius.circular(
+                                                                          16,
+                                                                        ),
                                                                   ),
+                                                            ),
+                                                            child: SingleChildScrollView(
+                                                              child: Padding(
+                                                                padding:
+                                                                    const EdgeInsets.symmetric(
+                                                                      horizontal:
+                                                                          16,
+                                                                      vertical:
+                                                                          22,
+                                                                    ),
+                                                                child: Column(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .start,
+                                                                  children: [
+                                                                    CustomText(
+                                                                      text:
+                                                                          'Edit Link',
+                                                                      color: AppColors
+                                                                          .primary,
+                                                                      weight: FontWeight
+                                                                          .bold,
+                                                                      size: 23,
+                                                                    ),
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
 
-                                                                  SizedBox(
-                                                                    height: 15,
-                                                                  ),
-
-                                                                  Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    children: [
-                                                                      CustomText(
-                                                                        text:
-                                                                            'URL',
-                                                                        color: Colors
-                                                                            .black,
-                                                                        weight:
-                                                                            FontWeight.w500,
-                                                                        size:
-                                                                            18,
-                                                                      ),
-                                                                      CustomTextformfield(
-                                                                        maxLine: 1,
-                                                                        hint:
-                                                                            'Enter URL',
-                                                                        isPassword:
-                                                                            false,
-                                                                        controller:
-                                                                            urlController,
-                                                                        validatorText:
-                                                                            'URL is required',
-                                                                      ),
-                                                                    ],
-                                                                  ),
-
-                                                                  SizedBox(
-                                                                    height: 25,
-                                                                  ),
-
-                                                                  Row(
-                                                                    mainAxisAlignment:
-                                                                        MainAxisAlignment
-                                                                            .spaceBetween,
-                                                                    children: [
-                                                                      CustomButAddS(
-                                                                        backgroundColor:
-                                                                            Colors.white,
-                                                                        colorBorder:
-                                                                            AppColors.primary,
-                                                                        Text:
-                                                                            'Delete',
-                                                                        colorText:
-                                                                            AppColors.primary,
-
-                                                                        onTap: () {
-                                                                          showDialog(
-                                                                            context:
-                                                                                context,
-                                                                            builder: (_) => AlertDialog(
-                                                                              title: Text(
-                                                                                "Confirm Delete",
-                                                                              ),
-                                                                              content: Text(
-                                                                                "Are you sure you want to delete this link?",
-                                                                              ),
-                                                                              actions: [
-                                                                                TextButton(
-                                                                                  onPressed: () => Navigator.pop(
-                                                                                    context,
-                                                                                  ),
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'Category',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        DropdownButtonFormField<
+                                                                          String
+                                                                        >(
+                                                                          value:
+                                                                              [
+                                                                                "GITHUB",
+                                                                                "LINKEDIN",
+                                                                                "BEHANCE",
+                                                                                "DRIBBBLE",
+                                                                                "PORTFOLIO",
+                                                                                "MEDIUM",
+                                                                                "DISCORD",
+                                                                                "STACKOVERFLOW",
+                                                                                "GITLAB",
+                                                                                "TWITTER",
+                                                                                "FACEBOOK",
+                                                                              ].contains(
+                                                                                selectedCategory,
+                                                                              )
+                                                                              ? selectedCategory
+                                                                              : null,
+                                                                          hint: Text(
+                                                                            "Select Category",
+                                                                          ),
+                                                                          items:
+                                                                              [
+                                                                                "GITHUB",
+                                                                                "LINKEDIN",
+                                                                                "BEHANCE",
+                                                                                "DRIBBBLE",
+                                                                                "PORTFOLIO",
+                                                                                "MEDIUM",
+                                                                                "DISCORD",
+                                                                                "STACKOVERFLOW",
+                                                                                "GITLAB",
+                                                                                "TWITTER",
+                                                                                "FACEBOOK",
+                                                                              ].map((
+                                                                                item,
+                                                                              ) {
+                                                                                return DropdownMenuItem(
+                                                                                  value: item,
                                                                                   child: Text(
-                                                                                    "Cancel",
+                                                                                    item[0] +
+                                                                                        item
+                                                                                            .substring(
+                                                                                              1,
+                                                                                            )
+                                                                                            .toLowerCase(),
                                                                                   ),
-                                                                                ),
-                                                                                TextButton(
-                                                                                  onPressed: () async {
-                                                                                    await repo.deleteLink(
-                                                                                      link.id!,
-                                                                                    );
+                                                                                );
+                                                                              }).toList(),
+                                                                          onChanged:
+                                                                              (
+                                                                                value,
+                                                                              ) {
+                                                                                setState(
+                                                                                  () {
+                                                                                    selectedCategory = value;
+                                                                                  },
+                                                                                );
+                                                                              },
+                                                                        ),
+                                                                      ],
+                                                                    ),
 
-                                                                                    ScaffoldMessenger.of(
-                                                                                      context,
-                                                                                    ).showSnackBar(
-                                                                                      SnackBar(
-                                                                                        content: Text(
-                                                                                          "Deleted successfully",
+                                                                    SizedBox(
+                                                                      height:
+                                                                          15,
+                                                                    ),
+
+                                                                    Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children: [
+                                                                        CustomText(
+                                                                          text:
+                                                                              'URL',
+                                                                          color:
+                                                                              Colors.black,
+                                                                          weight:
+                                                                              FontWeight.w500,
+                                                                          size:
+                                                                              18,
+                                                                        ),
+                                                                        CustomTextformfield(
+                                                                          maxLine:
+                                                                              1,
+                                                                          hint:
+                                                                              'Enter URL',
+                                                                          isPassword:
+                                                                              false,
+                                                                          controller:
+                                                                              urlController,
+                                                                          validatorText:
+                                                                              'URL is required',
+                                                                        ),
+                                                                      ],
+                                                                    ),
+
+                                                                    SizedBox(
+                                                                      height:
+                                                                          25,
+                                                                    ),
+
+                                                                    Row(
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .spaceBetween,
+                                                                      children: [
+                                                                        CustomButAddS(
+                                                                          backgroundColor:
+                                                                              Colors.white,
+                                                                          colorBorder:
+                                                                              AppColors.primary,
+                                                                          Text:
+                                                                              'Delete',
+                                                                          colorText:
+                                                                              AppColors.primary,
+
+                                                                          onTap: () {
+                                                                            showDialog(
+                                                                              context: context,
+                                                                              builder:
+                                                                                  (
+                                                                                    _,
+                                                                                  ) => AlertDialog(
+                                                                                    title: Text(
+                                                                                      "Confirm Delete",
+                                                                                    ),
+                                                                                    content: Text(
+                                                                                      "Are you sure you want to delete this link?",
+                                                                                    ),
+                                                                                    actions: [
+                                                                                      TextButton(
+                                                                                        onPressed: () => Navigator.pop(
+                                                                                          context,
+                                                                                        ),
+                                                                                        child: Text(
+                                                                                          "Cancel",
                                                                                         ),
                                                                                       ),
-                                                                                    );
+                                                                                      TextButton(
+                                                                                        onPressed: () async {
+                                                                                          await repo.deleteLink(
+                                                                                            link.id!,
+                                                                                          );
 
-                                                                                    Navigator.pop(
-                                                                                      context,
-                                                                                    ); // confirm
-                                                                                    Navigator.pop(
-                                                                                      context,
-                                                                                    ); // dialog
+                                                                                          ScaffoldMessenger.of(
+                                                                                            context,
+                                                                                          ).showSnackBar(
+                                                                                            SnackBar(
+                                                                                              content: Text(
+                                                                                                "Deleted successfully",
+                                                                                              ),
+                                                                                            ),
+                                                                                          );
 
-                                                                                    urlController.clear();
-                                                                                    selectedCategory = null;
+                                                                                          Navigator.pop(
+                                                                                            context,
+                                                                                          ); // confirm
+                                                                                          Navigator.pop(
+                                                                                            context,
+                                                                                          ); // dialog
 
-                                                                                    await getLinks();
-                                                                                  },
-                                                                                  child: Text(
-                                                                                    "Delete",
+                                                                                          urlController.clear();
+                                                                                          selectedCategory = null;
+
+                                                                                          await getLinks();
+                                                                                        },
+                                                                                        child: Text(
+                                                                                          "Delete",
+                                                                                        ),
+                                                                                      ),
+                                                                                    ],
+                                                                                  ),
+                                                                            );
+                                                                          },
+                                                                        ),
+
+                                                                        CustomButAddS(
+                                                                          backgroundColor:
+                                                                              AppColors.primary,
+                                                                          colorBorder:
+                                                                              AppColors.primary,
+                                                                          Text:
+                                                                              'Update',
+                                                                          colorText:
+                                                                              Colors.white,
+
+                                                                          onTap: () async {
+                                                                            if (selectedCategory ==
+                                                                                    null ||
+                                                                                urlController.text.trim().isEmpty) {
+                                                                              ScaffoldMessenger.of(
+                                                                                context,
+                                                                              ).showSnackBar(
+                                                                                SnackBar(
+                                                                                  content: Text(
+                                                                                    "Please fill all fields",
                                                                                   ),
                                                                                 ),
-                                                                              ],
-                                                                            ),
-                                                                          );
-                                                                        },
-                                                                      ),
+                                                                              );
+                                                                              return;
+                                                                            }
+                                                                            ;
 
-                                                                      CustomButAddS(
-                                                                        backgroundColor:
-                                                                            AppColors.primary,
-                                                                        colorBorder:
-                                                                            AppColors.primary,
-                                                                        Text:
-                                                                            'Update',
-                                                                        colorText:
-                                                                            Colors.white,
+                                                                            await repo.updateLink(
+                                                                              link.id!,
+                                                                              LinkModel(
+                                                                                link.id,
+                                                                                selectedCategory!,
+                                                                                urlController.text.trim(),
+                                                                              ),
+                                                                            );
 
-                                                                        onTap: () async {
-                                                                          if (selectedCategory ==
-                                                                                  null ||
-                                                                              urlController.text.trim().isEmpty) {
+                                                                            Navigator.pop(
+                                                                              context,
+                                                                            );
+
                                                                             ScaffoldMessenger.of(
                                                                               context,
                                                                             ).showSnackBar(
                                                                               SnackBar(
                                                                                 content: Text(
-                                                                                  "Please fill all fields",
+                                                                                  "Updated successfully",
                                                                                 ),
                                                                               ),
                                                                             );
-                                                                            return;
-                                                                          }
-                                                                          ;
 
-                                                                          await repo.updateLink(
-                                                                            link.id!,
-                                                                            LinkModel(
-                                                                              link.id,
-                                                                              selectedCategory!,
-                                                                              urlController.text.trim(),
-                                                                            ),
-                                                                          );
+                                                                            urlController.clear();
+                                                                            selectedCategory =
+                                                                                null;
 
-                                                                          Navigator.pop(
-                                                                            context,
-                                                                          );
-
-                                                                          ScaffoldMessenger.of(
-                                                                            context,
-                                                                          ).showSnackBar(
-                                                                            SnackBar(
-                                                                              content: Text(
-                                                                                "Updated successfully",
-                                                                              ),
-                                                                            ),
-                                                                          );
-
-                                                                          urlController
-                                                                              .clear();
-                                                                          selectedCategory =
-                                                                              null;
-
-                                                                          await getLinks();
-                                                                        },
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ],
+                                                                            await getLinks();
+                                                                          },
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ],
+                                                                ),
                                                               ),
                                                             ),
                                                           ),

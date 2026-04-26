@@ -367,6 +367,7 @@ import 'dart:math';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/core/network/api_service.dart';
 import 'package:upply_app/features/home/job_details.dart/data/Job_Details_Model.dart';
@@ -467,16 +468,14 @@ class _RootJobDetailsState extends State<RootJobDetails> {
     if (mounted) setState(() => isBookmarked = found);
   }
 
-  String? extractEmail(String text) {
-    final emailRegex = RegExp(r'\b[\w\.-]+@[\w\.-]+\.\w{2,4}\b');
-    final match = emailRegex.firstMatch(text);
-    return match?.group(0);
+  List<String> extractEmails(String text) {
+    final regex = RegExp(r'\b[\w\.-]+@[\w\.-]+\.\w{2,4}\b');
+    return regex.allMatches(text).map((e) => e.group(0)!).toList();
   }
 
-  String? extractPhone(String text) {
-    final phoneRegex = RegExp(r'\b01[0-9]{9}\b');
-    final match = phoneRegex.firstMatch(text);
-    return match?.group(0);
+  List<String> extractPhones(String text) {
+    final regex = RegExp(r'(\+?2?01[0-9]{9})');
+    return regex.allMatches(text).map((e) => e.group(0)!).toList();
   }
 
   String? extractLink(String text) {
@@ -499,14 +498,17 @@ class _RootJobDetailsState extends State<RootJobDetails> {
         body: Center(child: Text("Failed to load job details")),
       );
     }
-    final email = extractEmail(job?.description ?? '');
-    final phone = extractPhone(job?.description ?? '');
+    final emails = extractEmails(job!.description);
+    final phones = extractPhones(job!.description);
     final link = extractLink(job!.description);
 
-    final displayText = email ??
-    phone ??
-    (link != null ? 'Open Application Link' : 'No contact available');
-    final isEmail = email != null;
+    SystemChrome.setSystemUIOverlayStyle(
+  const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.light, 
+    statusBarBrightness: Brightness.dark,
+  ),
+);
 
     return DefaultTabController(
       length: 2,
@@ -623,7 +625,7 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                       ],
                     ),
 
-                  /// 👇 Location
+                  
                   if ((job?.location ?? '').isNotEmpty)
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -634,18 +636,22 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                           color: Colors.white,
                         ),
 
-                        CustomText(
-                          text: job!.location,
-                          color: Colors.white,
-                          weight: FontWeight.w500,
-                          size: 15,
+                        Flexible(
+                          child: CustomText(
+                            text: job!.location,
+                            color: Colors.white,
+                            weight: FontWeight.w500,
+                            size: 15,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
 
                   SizedBox(height: 10),
 
-                  /// 👇 Boxes
+                  
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -815,92 +821,71 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                                             SizedBox(height: 10),
 
                                             /// 🔥 الإيميل
-                                            GestureDetector(
-                                              onTap: () async {
-                                                if (email != null) {
-                                                  final uri = Uri.parse(
-                                                    'mailto:$email',
-                                                  );
-                                                  await launchUrl(uri);
-                                                } else if (phone != null) {
-                                                  final uri = Uri.parse(
-                                                    'https://wa.me/2$phone',
-                                                  );
-                                                  await launchUrl(uri);
-                                                } else if (link != null) {
-                                                  final uri = Uri.parse(link);
-                                                  await launchUrl(
-                                                    uri,
-                                                    mode: LaunchMode
-                                                        .externalApplication,
-                                                  );
-                                                } else {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        "No contact info found",
-                                                      ),
-                                                    ),
-                                                  );
-                                                }
-                                              },
-                                              child: Container(
-                                                width: double.infinity,
-                                                height: 45,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.blue,
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: Colors.black
-                                                          .withOpacity(0.2),
-                                                      blurRadius: 10,
-                                                      spreadRadius: 2,
-                                                      offset: Offset(1, 1),
-                                                    ),
-                                                  ],
-                                                  border: Border.all(
-                                                    width: 1,
+                                            Column(
+                                              children: [
+                                                /// 📧 Emails
+                                                ...emails.map(
+                                                  (e) => _buildContactItem(
+                                                    text: e,
+                                                    icon: Icons.email_outlined,
                                                     color: Colors.blue,
+                                                    onTap: () async {
+                                                      final uri = Uri.parse(
+                                                        'mailto:$e',
+                                                      );
+                                                      await launchUrl(uri);
+                                                    },
                                                   ),
                                                 ),
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 10,
-                                                      ),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      CustomText(
-                                                        text: displayText,
-                                                        color: Colors.white,
-                                                        weight: FontWeight.bold,
-                                                        size: 16,
-                                                      ),
-                                                      CircleAvatar(
-                                                        radius: 16,
-                                                        backgroundColor:
-                                                            Colors.white,
-                                                        child: Icon(
-                                                          email != null
-                                                              ? Icons
-                                                                    .email_outlined
-                                                              : phone != null
-                                                              ? Icons.phone
-                                                              : Icons.link,
-                                                          color: Colors.blue,
-                                                        ),
-                                                      ),
-                                                    ],
+
+                                                /// 📱 Phones
+                                                ...phones.map(
+                                                  (p) => _buildContactItem(
+                                                    text: p,
+                                                    icon: Icons.phone,
+                                                    color: Colors.blue,
+                                                    onTap: () async {
+                                                      final cleaned = p
+                                                          .replaceAll('+', '');
+                                                      final uri = Uri.parse(
+                                                        'https://wa.me/$cleaned',
+                                                      );
+                                                      await launchUrl(uri);
+                                                    },
                                                   ),
                                                 ),
-                                              ),
+
+                                                
+                                                if (link != null)
+                                                  _buildContactItem(
+                                                    text:
+                                                        'Open Application Link',
+                                                    icon: Icons.link,
+                                                    color: Colors.blue,
+                                                    onTap: () async {
+                                                      final uri = Uri.parse(
+                                                        link,
+                                                      );
+                                                      await launchUrl(
+                                                        uri,
+                                                        mode: LaunchMode
+                                                            .externalApplication,
+                                                      );
+                                                    },
+                                                  ),
+
+                                                
+                                                if (emails.isEmpty &&
+                                                    phones.isEmpty &&
+                                                    link == null)
+                                                  CustomText(
+                                                    text:
+                                                        'No contact available',
+                                                    color: Colors.grey,
+                                                    weight: FontWeight.w500,
+                                                    size: 16,
+                                                  ),
+                                              ],
                                             ),
                                           ],
                                         ),
@@ -917,7 +902,7 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                       },
                     );
                   } else {
-                    /// 🟣 Internal → BottomSheet بتاعك
+                    
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -945,7 +930,7 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                                   ),
                                 ),
 
-                                /// 👇 هنا تحط اللي انت عايزه
+                                
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -1415,6 +1400,47 @@ class _RootJobDetailsState extends State<RootJobDetails> {
               size: 16,
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContactItem({
+    required String text,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: double.infinity,
+          height: 45,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                CustomText(
+                  text: text,
+                  color: Colors.white,
+                  weight: FontWeight.bold,
+                  size: 16,
+                ),
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Colors.white,
+                  child: Icon(icon, color: color),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

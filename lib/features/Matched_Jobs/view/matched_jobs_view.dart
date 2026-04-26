@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
+import 'package:upply_app/core/network/api_service.dart';
+import 'package:upply_app/features/Matched_Jobs/data/matched_jobs_repo.dart';
 import 'package:upply_app/features/Matched_Jobs/widget/matched_jobs_card.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
@@ -14,9 +16,24 @@ class MatchedJobsView extends StatefulWidget {
 }
 
 class _MatchedJobsViewState extends State<MatchedJobsView> {
+  final repo = MatchedJobsRepo();
+
+  List jobs = [];
+  bool isLoading = true;
+
+  Future<void> loadMatchedJobs() async {
+    final result = await repo.getMatchedJobs();
+
+    setState(() {
+      jobs = result;
+      isLoading = false;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    loadMatchedJobs();
   }
 
   @override
@@ -31,7 +48,7 @@ class _MatchedJobsViewState extends State<MatchedJobsView> {
             automaticallyImplyLeading: false,
             elevation: 0,
             pinned: true,
-            toolbarHeight: 90,
+            toolbarHeight: 80,
             backgroundColor: Colors.transparent,
 
             flexibleSpace: Container(
@@ -53,6 +70,7 @@ class _MatchedJobsViewState extends State<MatchedJobsView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      SizedBox(height: 5),
                       Row(
                         children: [
                           SvgPicture.asset(
@@ -71,8 +89,6 @@ class _MatchedJobsViewState extends State<MatchedJobsView> {
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 4),
 
                       CustomText(
                         text: 'Top picks based on your unique skill set',
@@ -95,21 +111,95 @@ class _MatchedJobsViewState extends State<MatchedJobsView> {
 
           SliverFillRemaining(
             hasScrollBody: true,
+            child: isLoading
+                ? Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
+                : PageView.builder(
+                    reverse: true,
+                    controller: PageController(viewportFraction: 1),
+                    itemCount: jobs.length,
+                    itemBuilder: (context, index) {
+                      final job = jobs[index];
 
-            child: Directionality(
-              textDirection: TextDirection.ltr,
+                      final isExternal =
+                          (job['jobSource'] ?? '').toLowerCase() == 'external';
 
-              child: PageView.builder(
-                reverse: true,
-                scrollDirection: Axis.horizontal,
-                controller: PageController(viewportFraction: 1),
+                      return Dismissible(
+                        key: Key(job['id'].toString()),
+                        direction: DismissDirection.up,
 
-                itemCount: 10,
-                itemBuilder: (context, index) {
-                  return Center(child: MatchedJobsCard());
-                },
-              ),
-            ),
+                        
+                        background: Container(
+                          alignment: Alignment.topCenter,
+                          padding: const EdgeInsets.only(top: 40),
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 20,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isExternal
+                                ? Colors.red.shade200
+                                : Colors.green.shade200,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            isExternal
+                                ? Icons.close
+                                : CupertinoIcons.arrow_up_circle_fill,
+                            color: Colors.white,
+                            size: 40,
+                          ),
+                        ),
+
+                        
+                        confirmDismiss: (direction) async {
+                          if (isExternal) {
+                            HapticFeedback.mediumImpact();
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Open details to apply externally"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return false;
+                          }
+
+                          try {
+                            await ApiService().post('/applications', {
+                              "jobId": job['id'],
+                            });
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Applied successfully 🚀"),
+                              ),
+                            );
+                          } catch (e) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text("Failed to apply")),
+                            );
+                          }
+
+                          return false;
+                        },
+
+                        
+                        child: Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(
+                                
+                              ),
+                              child: MatchedJobsCard(job: job),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

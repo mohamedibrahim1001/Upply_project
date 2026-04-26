@@ -76,7 +76,7 @@ class _RootState extends State<Root> {
           ),
           BottomNavigationBarItem(
             icon: SvgPicture.asset(
-              "assets/images/icons/artificial-intelligence-08.svg",
+              "assets/images/icons/elements.svg",
               width: 35,
               height: 35,
               color: Colors.grey,

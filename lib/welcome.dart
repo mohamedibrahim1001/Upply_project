@@ -26,7 +26,7 @@ class Welcome extends StatelessWidget {
             SizedBox(height: 50,),
             CustomBut(
               onTap: (){
-                Navigator.pushReplacement(
+                Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (v) {
@@ -45,7 +45,7 @@ class Welcome extends StatelessWidget {
 
             CustomBut(
               onTap: (){
-                Navigator.pushReplacement(
+                Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (v) {
