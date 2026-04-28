@@ -274,34 +274,41 @@ class _ProfileViewState extends State<ProfileView> {
                                 lastNameController.text = user!.lastName;
                                 universityNameController.text =
                                     user!.university ?? "";
-                                showDialog(
+                                showModalBottomSheet(
                                   context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
                                   builder: (context) {
-                                    return Dialog(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadiusGeometry.circular(16),
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: MediaQuery.of(
+                                          context,
+                                        ).viewInsets.bottom,
                                       ),
                                       child: Container(
-                                        width: 400,
-                                        height: 400,
-
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.of(
+                                                context,
+                                              ).size.height *
+                                              0.8,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            16,
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(16),
+                                            topRight: Radius.circular(16),
                                           ),
                                         ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 22,
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-
-                                            children: [
+                                        child: SingleChildScrollView(
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 22,
+                                            ),
+                                            child: Column(
+                                              children: [
+                                                
                                               CustomText(
                                                 text: 'Edit Personal Info',
                                                 color: AppColors.primary,
@@ -462,7 +469,9 @@ class _ProfileViewState extends State<ProfileView> {
                                                   ),
                                                 ],
                                               ),
-                                            ],
+                                            
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),

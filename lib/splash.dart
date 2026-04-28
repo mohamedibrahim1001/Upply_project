@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/welcome.dart';
+import 'package:upply_app/welcome/view/main_welcome_view.dart';
 
 class Splash extends StatefulWidget {
   const Splash({super.key});
@@ -13,7 +14,7 @@ class _SplashState extends State<Splash> {
   @override
   void initState() {
     Future.delayed(Duration(seconds: 2), () {
-      Navigator.push(context, MaterialPageRoute(builder: (c) => Welcome()));
+      Navigator.push(context, MaterialPageRoute(builder: (c) => MainWelcomeView()));
     });
   }
   @override

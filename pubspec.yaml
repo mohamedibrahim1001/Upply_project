@@ -87,6 +87,8 @@ flutter:
     - assets/images/icons/
     - assets/images/icons/artificial-intelligence-08.svg
     - assets/images/icons/elements.svg
+    - assets/images/welcome/
+
     
   #   - images/a_dot_ham.jpeg
 

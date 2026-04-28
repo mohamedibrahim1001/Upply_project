@@ -1,5 +1,3 @@
-
-
 class ExperienceModel {
   final int id;
   final String jobTitle;
@@ -19,12 +17,12 @@ class ExperienceModel {
 
   factory ExperienceModel.fromJson(Map<String, dynamic> json) {
     return ExperienceModel(
-      json['id'],
-      json['title'], // ⚠️ مهم جدًا
-      json['organization'],
-      json['startDate'],
-      json['endDate'],
-      json['description'],
+      json['id'] as int? ?? 0,
+      json['title'] as String? ?? '',
+      json['organization'] as String? ?? '',
+      json['startDate'] as String? ?? '',
+      json['endDate'] as String? ?? '',
+      json['description'] as String? ?? '',
     );
   }
 }
