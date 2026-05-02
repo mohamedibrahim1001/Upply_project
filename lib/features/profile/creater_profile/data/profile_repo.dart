@@ -198,4 +198,9 @@ Future<List<int>> downloadResume(int id) async {
   return data;
 }
 
+Future<List<dynamic>> getAllResumes() async {
+  final response = await apiService.get('/user/me/resume');
+  return response;
+}
+
 }

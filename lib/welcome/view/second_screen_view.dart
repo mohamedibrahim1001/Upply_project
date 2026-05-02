@@ -14,7 +14,7 @@ class SecondScreenView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset('assets/images/welcome/welcome2.png',width: 340,),
+          Image.asset('assets/images/welcome/welcome2.png',width: 320,),
 
           SizedBox(
             height: 20,

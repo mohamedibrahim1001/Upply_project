@@ -13,7 +13,7 @@ class FirstScreenView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Image.asset('assets/images/welcome/welcome1.png',width: 340,),
+          Image.asset('assets/images/welcome/welcome1.png',width: 320,),
 
           SizedBox(
             height: 10,
