@@ -1,5 +1,5 @@
 class ProjectsModel {
-  final int id; // 🔥 مهم
+  final int id;
   final String projectTitle;
   final String projectURL;
   final String technologies;
@@ -19,13 +19,13 @@ class ProjectsModel {
 
   factory ProjectsModel.fromJson(Map<String, dynamic> json) {
     return ProjectsModel(
-      json['id'],
-      json['title'],
-      json['projectUrl'],
-      json['technologies'],
-      json['startDate'],
-      json['endDate'],
-      json['description'],
+      json['id'] ?? 0,
+      json['title'] ?? '',
+      json['projectUrl'] ?? '',
+      json['technologies'] ?? '',
+      json['startDate'] ?? '',
+      json['endDate'] ?? '',
+      json['description'] ?? '',
     );
   }
 }

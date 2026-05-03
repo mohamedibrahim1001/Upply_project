@@ -69,7 +69,7 @@ class _JobCardState extends State<JobCard> {
         width: double.infinity,
         decoration: BoxDecoration(
           color: widget.jobSource.toLowerCase() == 'internal'
-              ? Colors.green.shade400
+              ? Colors.blue.shade400
               : Colors.orange.shade400,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [

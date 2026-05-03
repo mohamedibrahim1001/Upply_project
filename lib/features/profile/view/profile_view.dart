@@ -188,6 +188,121 @@ class _ProfileViewState extends State<ProfileView> {
     );
   }
 
+  void fillProfileData(Map<String, dynamic> data) {
+    // Skills
+    if (data['skills'] != null) {
+      skills = (data['skills'] as List)
+          .map((e) => SkillModel(skillId: 0, skillName: e))
+          .toList();
+    }
+
+    // Experience
+    if (data['experiences'] != null) {
+      experiences = (data['experiences'] as List)
+          .map(
+            (e) => ExperienceModel(
+              0,
+              e['jobTitle'] ?? '',
+              e['organization'] ?? '',
+              e['startDate'] ?? '',
+              e['endDate'] ?? '',
+              e['description'] ?? '',
+            ),
+          )
+          .toList();
+    }
+
+    // Projects
+    if (data['projects'] != null) {
+      projects = (data['projects'] as List)
+          .map(
+            (e) => ProjectsModel(
+              0,
+              e['title'] ?? '',
+              e['projectUrl'] ?? '',
+              e['technologies'] ?? '',
+              e['startDate'] ?? '',
+              e['endDate'] ?? '',
+              e['description'] ?? '',
+            ),
+          )
+          .toList();
+    }
+
+    // Links
+    if (data['links'] != null) {
+      links = (data['links'] as List)
+          .map((e) => LinkModel(0, e['category'] ?? '', e['url'] ?? ''))
+          .toList();
+    }
+
+    setState(() {});
+  }
+
+  void showAutoFillDialog(int resumeId) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text("Auto Fill Profile"),
+          content: Text(
+            "Do you want to auto-fill your profile using this resume?",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Resume added without auto-fill")),
+                );
+              },
+              child: Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.pop(context);
+
+                await handleAutoFill(resumeId);
+              },
+              child: Text("Confirm"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> handleAutoFill(int resumeId) async {
+    try {
+      final data = await repo.previewParsedResume(resumeId);
+
+      fillProfileData(data);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Profile auto-filled successfully ")),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Auto-fill failed ")));
+    }
+  }
+
+  String buildDate(String start, String end) {
+    if (start.isEmpty && end.isEmpty) return "";
+
+    if (start.isNotEmpty && end.isNotEmpty) {
+      return "${formatDate(start)} - ${formatDate(end)}";
+    }
+
+    if (start.isNotEmpty) {
+      return formatDate(start);
+    }
+
+    return formatDate(end);
+  }
+
   //links
   List<LinkModel> links = [];
   Future<void> getLinks() async {
@@ -308,168 +423,166 @@ class _ProfileViewState extends State<ProfileView> {
                                             ),
                                             child: Column(
                                               children: [
-                                                
-                                              CustomText(
-                                                text: 'Edit Personal Info',
-                                                color: AppColors.primary,
-                                                weight: FontWeight.bold,
-                                                size: 23,
-                                              ),
-                                              SizedBox(height: 15),
+                                                CustomText(
+                                                  text: 'Edit Personal Info',
+                                                  color: AppColors.primary,
+                                                  weight: FontWeight.bold,
+                                                  size: 23,
+                                                ),
+                                                SizedBox(height: 15),
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'First Name',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'First name',
-                                                    isPassword: false,
-                                                    controller:
-                                                        firstNameController,
-                                                    validatorText:
-                                                        'First name is required',
-                                                  ),
-                                                ],
-                                              ),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'First Name',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'First name',
+                                                      isPassword: false,
+                                                      controller:
+                                                          firstNameController,
+                                                      validatorText:
+                                                          'First name is required',
+                                                    ),
+                                                  ],
+                                                ),
 
-                                              SizedBox(height: 15),
+                                                SizedBox(height: 15),
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'Last Name',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'Last name',
-                                                    isPassword: false,
-                                                    controller:
-                                                        lastNameController,
-                                                    validatorText:
-                                                        'Last name is required',
-                                                  ),
-                                                ],
-                                              ),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'Last Name',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'Last name',
+                                                      isPassword: false,
+                                                      controller:
+                                                          lastNameController,
+                                                      validatorText:
+                                                          'Last name is required',
+                                                    ),
+                                                  ],
+                                                ),
 
-                                              SizedBox(height: 15),
+                                                SizedBox(height: 15),
 
-                                              Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  CustomText(
-                                                    text: 'University',
-                                                    color: Colors.black,
-                                                    weight: FontWeight.w500,
-                                                    size: 18,
-                                                  ),
-                                                  CustomTextformfield(
-                                                    hint: 'University name',
-                                                    isPassword: false,
-                                                    controller:
-                                                        universityNameController,
-                                                    validatorText:
-                                                        'University name is required',
-                                                  ),
-                                                ],
-                                              ),
+                                                Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    CustomText(
+                                                      text: 'University',
+                                                      color: Colors.black,
+                                                      weight: FontWeight.w500,
+                                                      size: 18,
+                                                    ),
+                                                    CustomTextformfield(
+                                                      hint: 'University name',
+                                                      isPassword: false,
+                                                      controller:
+                                                          universityNameController,
+                                                      validatorText:
+                                                          'University name is required',
+                                                    ),
+                                                  ],
+                                                ),
 
-                                              SizedBox(height: 25),
+                                                SizedBox(height: 25),
 
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  CustomButAddS(
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                    },
-                                                    backgroundColor:
-                                                        Colors.white,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Cancel',
-                                                    colorText:
-                                                        AppColors.primary,
-                                                  ),
+                                                Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    CustomButAddS(
+                                                      onTap: () {
+                                                        Navigator.pop(context);
+                                                      },
+                                                      backgroundColor:
+                                                          Colors.white,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Cancel',
+                                                      colorText:
+                                                          AppColors.primary,
+                                                    ),
 
-                                                  CustomButAddS(
-                                                    backgroundColor:
-                                                        AppColors.primary,
-                                                    colorBorder:
-                                                        AppColors.primary,
-                                                    Text: 'Update',
-                                                    colorText: Colors.white,
-                                                    onTap: () async {
-                                                      if (firstNameController
-                                                              .text
-                                                              .isEmpty ||
-                                                          lastNameController
-                                                              .text
-                                                              .isEmpty) {
+                                                    CustomButAddS(
+                                                      backgroundColor:
+                                                          AppColors.primary,
+                                                      colorBorder:
+                                                          AppColors.primary,
+                                                      Text: 'Update',
+                                                      colorText: Colors.white,
+                                                      onTap: () async {
+                                                        if (firstNameController
+                                                                .text
+                                                                .isEmpty ||
+                                                            lastNameController
+                                                                .text
+                                                                .isEmpty) {
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                "Please fill all fields",
+                                                              ),
+                                                            ),
+                                                          );
+                                                          return;
+                                                        }
+
+                                                        await repo.updateProfile(
+                                                          firstName:
+                                                              firstNameController
+                                                                  .text
+                                                                  .trim(),
+                                                          lastName:
+                                                              lastNameController
+                                                                  .text
+                                                                  .trim(),
+                                                          university:
+                                                              universityNameController
+                                                                  .text
+                                                                  .trim(),
+                                                        );
+
+                                                        Navigator.pop(context);
+
                                                         ScaffoldMessenger.of(
                                                           context,
                                                         ).showSnackBar(
                                                           SnackBar(
                                                             content: Text(
-                                                              "Please fill all fields",
+                                                              "Profile updated successfully",
                                                             ),
                                                           ),
                                                         );
-                                                        return;
-                                                      }
 
-                                                      await repo.updateProfile(
-                                                        firstName:
-                                                            firstNameController
-                                                                .text
-                                                                .trim(),
-                                                        lastName:
-                                                            lastNameController
-                                                                .text
-                                                                .trim(),
-                                                        university:
-                                                            universityNameController
-                                                                .text
-                                                                .trim(),
-                                                      );
+                                                        await getUser();
 
-                                                      Navigator.pop(context);
-
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        SnackBar(
-                                                          content: Text(
-                                                            "Profile updated successfully",
-                                                          ),
-                                                        ),
-                                                      );
-
-                                                      await getUser();
-
-                                                      firstNameController
-                                                          .clear();
-                                                      lastNameController
-                                                          .clear();
-                                                      universityNameController
-                                                          .clear();
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            
+                                                        firstNameController
+                                                            .clear();
+                                                        lastNameController
+                                                            .clear();
+                                                        universityNameController
+                                                            .clear();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -741,6 +854,8 @@ class _ProfileViewState extends State<ProfileView> {
                                               path,
                                             );
 
+                                            final resumeId = res['id'];
+
                                             setState(() {
                                               _createdAt =
                                                   res['createdAt'] ??
@@ -748,6 +863,8 @@ class _ProfileViewState extends State<ProfileView> {
                                                       .toIso8601String();
                                             });
 
+                                            showAutoFillDialog(resumeId);
+                                            ;
                                             ScaffoldMessenger.of(
                                               context,
                                             ).showSnackBar(
@@ -2124,7 +2241,6 @@ class _ProfileViewState extends State<ProfileView> {
                                                                                             context,
                                                                                           ); // dialog
 
-                                                                                          // 🔥 clear
                                                                                           jobTitleController.clear();
                                                                                           organizationController.clear();
                                                                                           startDateController.clear();
@@ -2210,26 +2326,34 @@ class _ProfileViewState extends State<ProfileView> {
                                                 ),
                                               ],
                                             ),
-                                            CustomText(
-                                              text: exp.organization,
-                                              color: Colors.black,
-                                              weight: FontWeight.w500,
-                                              size: 14,
-                                            ),
-                                            CustomText(
-                                              text:
-                                                  "${formatDate(exp.startDate)} - ${formatDate(exp.endDate)}",
-                                              color: Colors.black,
-                                              weight: FontWeight.w500,
-                                              size: 14,
-                                            ),
+                                            if (exp.organization.isNotEmpty)
+                                              CustomText(
+                                                text: exp.organization,
+                                                color: Colors.black,
+                                                weight: FontWeight.w500,
+                                                size: 14,
+                                              ),
+                                            if (buildDate(
+                                              exp.startDate,
+                                              exp.endDate,
+                                            ).isNotEmpty)
+                                              CustomText(
+                                                text: buildDate(
+                                                  exp.startDate,
+                                                  exp.endDate,
+                                                ),
+                                                color: Colors.black,
+                                                size: 14,
+                                                weight: FontWeight.w500,
+                                              ),
                                             SizedBox(height: 5),
-                                            CustomText(
-                                              text: exp.description,
-                                              color: Colors.grey.shade600,
-                                              weight: FontWeight.w500,
-                                              size: 14,
-                                            ),
+                                            if (exp.description.isNotEmpty)
+                                              CustomText(
+                                                text: exp.description,
+                                                color: Colors.grey.shade600,
+                                                weight: FontWeight.w500,
+                                                size: 14,
+                                              ),
                                           ],
                                         ),
                                       ),
@@ -2288,6 +2412,7 @@ class _ProfileViewState extends State<ProfileView> {
                       horizontal: 15,
                       vertical: 25,
                     ),
+
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2413,7 +2538,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                       size: 18,
                                                     ),
                                                     CustomDateTextformfield(
-                                                      hint: 'DD/MM/YYYY',
+                                                      hint: 'Select date',
                                                       controller:
                                                           startDateProController,
                                                       validatorText:
@@ -2440,7 +2565,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                       size: 18,
                                                     ),
                                                     CustomDateTextformfield(
-                                                      hint: 'DD/MM/YYYY',
+                                                      hint: 'Select date',
                                                       controller:
                                                           endDateProController,
                                                       validatorText:
@@ -2673,6 +2798,7 @@ class _ProfileViewState extends State<ProfileView> {
                                           horizontal: 10,
                                           vertical: 10,
                                         ),
+
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
@@ -2878,7 +3004,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                                         ),
                                                                         CustomDateTextformfield(
                                                                           hint:
-                                                                              'DD/MM/YYYY',
+                                                                              'Select date',
                                                                           controller:
                                                                               startDateProController,
                                                                           validatorText:
@@ -2916,7 +3042,7 @@ class _ProfileViewState extends State<ProfileView> {
                                                                         ),
                                                                         CustomDateTextformfield(
                                                                           hint:
-                                                                              'DD/MM/YYYY',
+                                                                              'Select date',
                                                                           controller:
                                                                               endDateProController,
                                                                           validatorText:
@@ -3166,26 +3292,43 @@ class _ProfileViewState extends State<ProfileView> {
                                                 ),
                                               ],
                                             ),
-                                            CustomText(
-                                              text: project.projectURL,
-                                              color: Colors.black,
-                                              weight: FontWeight.w500,
-                                              size: 14,
-                                            ),
-                                            CustomText(
-                                              text:
-                                                  "${formatDate(project.startDate)} - ${formatDate(project.endDate)}",
-                                              color: Colors.black,
-                                              weight: FontWeight.w500,
-                                              size: 14,
-                                            ),
+                                            if (project.projectURL.isNotEmpty)
+                                              CustomText(
+                                                text: project.projectURL,
+                                                color: Colors.black,
+                                                weight: FontWeight.w500,
+                                                size: 14,
+                                              ),
+
+                                            if (buildDate(
+                                              project.startDate,
+                                              project.endDate,
+                                            ).isNotEmpty)
+                                              CustomText(
+                                                text: buildDate(
+                                                  project.startDate,
+                                                  project.endDate,
+                                                ),
+                                                color: Colors.black,
+                                                size: 14,
+                                                weight: FontWeight.w500,
+                                              ),
                                             SizedBox(height: 5),
-                                            CustomText(
-                                              text: project.description,
-                                              color: Colors.grey.shade600,
-                                              weight: FontWeight.w500,
-                                              size: 14,
-                                            ),
+                                            if (project.technologies.isNotEmpty)
+                                              CustomText(
+                                                text: project.technologies,
+                                                color: Colors.blue.shade600,
+                                                weight: FontWeight.w500,
+                                                size: 14,
+                                              ),
+                                            SizedBox(height: 5),
+                                            if (project.description.isNotEmpty)
+                                              CustomText(
+                                                text: project.description,
+                                                color: Colors.grey.shade600,
+                                                weight: FontWeight.w500,
+                                                size: 14,
+                                              ),
                                           ],
                                         ),
                                       ),

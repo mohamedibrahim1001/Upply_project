@@ -183,7 +183,7 @@ class _ProjectsViewState extends State<ProjectsView> {
                                     size: 18,
                                   ),
                                   CustomDateTextformfield(
-                                    hint: 'DD/MM/YYYY',
+                                    hint: 'Select date',
                                     controller: startDateController,
                                     validatorText: 'Start Date is required',
                                     width: 150,
@@ -204,7 +204,7 @@ class _ProjectsViewState extends State<ProjectsView> {
                                     size: 18,
                                   ),
                                   CustomDateTextformfield(
-                                    hint: 'DD/MM/YYYY',
+                                    hint: 'Select date',
                                     controller: endDateController,
                                     validatorText: 'End Date is required',
                                     width: 150,
@@ -432,7 +432,7 @@ class _ProjectsViewState extends State<ProjectsView> {
                   CustomBut(
                     onTap: () async {
                       if (projects.isNotEmpty) {
-                        await addProjects(); // 🔥 هنا الصح
+                        await addProjects(); 
 
                         if (!mounted) return;
 

@@ -54,7 +54,7 @@ class _CustomDateTextformfieldState extends State<CustomDateTextformfield> {
 
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.0),
-            borderSide: BorderSide(color: Colors.grey.shade700),
+            borderSide: BorderSide(color: Colors.grey.shade400),
           ),
 
           focusedBorder: OutlineInputBorder(
@@ -72,11 +72,11 @@ class _CustomDateTextformfieldState extends State<CustomDateTextformfield> {
           );
 
           if (pickedDate != null) {
-            // 👇 ده الشكل اللي المستخدم يشوفه
+            
             widget.controller.text =
                 "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
 
-            // 👇 ده اللي نرجعه بره (الأهم)
+           
             widget.onDateSelected?.call(pickedDate);
           }
         },

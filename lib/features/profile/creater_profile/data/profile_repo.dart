@@ -203,4 +203,12 @@ Future<List<dynamic>> getAllResumes() async {
   return response;
 }
 
+Future<Map<String, dynamic>> previewParsedResume(int resumeId) async {
+  final res = await apiService.get(
+    '/user/me/resume/parse/$resumeId/preview',
+  );
+
+  return res;
+}
+
 }
