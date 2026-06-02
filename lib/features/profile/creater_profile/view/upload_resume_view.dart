@@ -1,10 +1,8 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:open_file/open_file.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dart';
-import 'package:upply_app/features/profile/creater_profile/view/communication_links.dart';
 import 'package:upply_app/features/profile/creater_profile/widget/custom_appbar.dart';
 import 'package:upply_app/root.dart';
 import 'package:upply_app/shared/custom_but.dart';

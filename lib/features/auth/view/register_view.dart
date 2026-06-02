@@ -5,7 +5,6 @@ import 'package:upply_app/core/network/api_erroe.dart';
 import 'package:upply_app/features/auth/data/auth_repo.dart';
 import 'package:upply_app/features/auth/view/login_view.dart';
 import 'package:upply_app/features/auth/widget/social_login_buttons.dart';
-import 'package:upply_app/features/profile/creater_profile/view/personal_Info.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_text.dart';
 import 'package:upply_app/shared/custom_textFormfield_login_Or_logup.dart';

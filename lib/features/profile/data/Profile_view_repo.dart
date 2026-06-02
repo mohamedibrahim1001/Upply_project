@@ -1,6 +1,5 @@
 import 'package:upply_app/core/network/api_service.dart';
 import 'package:upply_app/features/auth/data/user_model.dart';
-
 import 'package:upply_app/features/profile/data/models/Projects_model.dart';
 import 'package:upply_app/features/profile/data/models/experience_model.dart';
 import 'package:upply_app/features/profile/data/models/link_model.dart';

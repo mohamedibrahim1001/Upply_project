@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "507252401452",
+    "project_id": "upply-b5a92",
+    "storage_bucket": "upply-b5a92.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507252401452:android:94cc9b861174eb2c20b889",
+        "android_client_info": {
+          "package_name": "com.example.upply_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdOJl-xbhSXoSMIQujWYiS-7E21y3-XmI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

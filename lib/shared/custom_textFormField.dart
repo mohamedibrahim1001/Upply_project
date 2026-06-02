@@ -46,13 +46,7 @@ class _CustomTextformfieldState extends State<CustomTextformfield> {
         maxLines: widget.maxLine,
         controller: widget.controller,
         cursorColor: Colors.grey,
-
-        // validator: (v) {
-        //   if (v == null || v.isEmpty) {
-        //     return widget.validatorText;
-        //   }
-        //   return null;
-        // },
+        
         validator: (v) {
           if (widget.validatorText == null) return null;
 

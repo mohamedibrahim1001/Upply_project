@@ -90,7 +90,7 @@ class _JobCardSaveState extends State<JobCardSave> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /// 🔹 Top Row
+                  
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -98,7 +98,7 @@ class _JobCardSaveState extends State<JobCardSave> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            /// Title
+                            
                             CustomText(
                               text: widget.title,
                               color: Colors.black,
@@ -110,7 +110,7 @@ class _JobCardSaveState extends State<JobCardSave> {
 
                             SizedBox(height: 4),
 
-                            /// Company + Source
+                            
                             Wrap(
                               spacing: 20,
                               runSpacing: 6,
@@ -161,7 +161,7 @@ class _JobCardSaveState extends State<JobCardSave> {
                         ),
                       ),
 
-                      /// 🔥 Remove Bookmark Button (زي ما هو)
+                      
                       IconButton(
                         onPressed: () async {
                           await bookmarkRepo.removeBookmark(widget.jobId);
@@ -187,7 +187,7 @@ class _JobCardSaveState extends State<JobCardSave> {
 
                   SizedBox(height: 8),
 
-                  /// Location + Type
+                  
                   Wrap(
                     spacing: 20,
                     runSpacing: 6,
@@ -234,7 +234,7 @@ class _JobCardSaveState extends State<JobCardSave> {
 
                   SizedBox(height: 8),
 
-                  /// Date
+                 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [

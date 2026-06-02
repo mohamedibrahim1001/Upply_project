@@ -40,7 +40,7 @@ class _CustomTextformfieldLoginOrLogupState
         
         controller: widget.controller,
       
-        cursorColor: AppColors.primary, // الخط اللي بيظهر لما اجي اكتب
+        cursorColor: AppColors.primary, 
         validator:
             widget.validator ??
             (value) {
@@ -51,8 +51,8 @@ class _CustomTextformfieldLoginOrLogupState
             },
       
         obscureText:
-            _obscureText, // بستخدمها في الباسورد عشان بتحول التكست  اللي نجوم
-        cursorHeight: 20, // لو عاوز اغير حجم الخط االلي بيظهر لما اجي اكتب
+            _obscureText, 
+        cursorHeight: 20, 
         decoration: InputDecoration(
           suffixIcon: widget.ispassword
               ? GestureDetector(

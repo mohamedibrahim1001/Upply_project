@@ -178,7 +178,7 @@ class _CommunicationLinksState extends State<CommunicationLinks> {
                                       ),
                                     );
                                     selectedCategory =
-                                        null; // reset بعد الإضافة
+                                        null; 
                                    
                                     
                                     urlController.clear();

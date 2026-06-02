@@ -77,9 +77,9 @@ class _SkillsViewState extends State<SkillsView> {
                       borderRadius: BorderRadius.circular(15),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1), // لون الشادو
-                          blurRadius: 12, // نعومة
-                          offset: const Offset(0, 6), // مكانه (تحت)
+                          color: Colors.black.withOpacity(0.1), 
+                          blurRadius: 12, 
+                          offset: const Offset(0, 6), 
                         ),
                       ],
                     ),

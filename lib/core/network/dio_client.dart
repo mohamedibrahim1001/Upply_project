@@ -25,5 +25,5 @@ class DioClient {
     );
   }
 
-  Dio get dio => _dio; //عشان اقدر اوصل للكلا من اي مكان
+  Dio get dio => _dio; 
 }

@@ -1,15 +1,18 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/core/network/api_erroe.dart';
 import 'package:upply_app/features/auth/data/auth_repo.dart';
 import 'package:upply_app/features/auth/view/forgot_password.dart/forgot_password_view.dart';
 import 'package:upply_app/features/auth/view/register_view.dart';
 import 'package:upply_app/features/auth/widget/social_login_buttons.dart';
+
 import 'package:upply_app/features/profile/creater_profile/view/personal_Info.dart';
+import 'package:upply_app/root.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_text.dart';
-import 'package:upply_app/shared/custom_textFormField.dart';
+
 import 'package:upply_app/shared/custom_textFormfield_login_Or_logup.dart';
 
 class LoginView extends StatefulWidget {
@@ -29,64 +32,67 @@ class _LoginViewState extends State<LoginView> {
   AuthRepo authRepo = AuthRepo();
 
   Future<void> login() async {
+    setState(() {
+      isLoading = true;
+    });
 
-  setState(() {
-    isLoading = true;
-  });
+    try {
+      await authRepo.login(
+        emailAddController.text.trim(),
+        passwordController.text.trim(),
+      );
 
-  try {
+      if (!mounted) return;
 
-    final user = await authRepo.login(
-      emailAddController.text.trim(),
-      passwordController.text.trim(),
-    );
+      final prefs = await SharedPreferences.getInstance();
+      final isFirstTime = prefs.getBool('isFirstTime') ?? true;
 
-    if (!mounted) return;
+      if (isFirstTime) {
+        await prefs.setBool('isFirstTime', false);
 
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const PersonalInfo(),
-      ),
-    );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const PersonalInfo()),
+        );
+      } else {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const Root(initialIndex: 0)),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      String errorMas = "Unhandled error in login";
 
-  } catch (e) {
+      if (e is ApiError) {
+        errorMas = e.message;
+      }
 
-    String errorMas = "Unhandled error in login";
-
-    if (e is ApiError) {
-      errorMas = e.message;
-    }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: Colors.red.shade900,
-        content: Row(
-          children: [
-            Icon(CupertinoIcons.info, color: Colors.white),
-            SizedBox(width: 10),
-            CustomText(
-              text: errorMas,
-              color: Colors.white,
-              weight: FontWeight.w400,
-              size: 16,
-            ),
-          ],
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red.shade900,
+          content: Row(
+            children: [
+              Icon(CupertinoIcons.info, color: Colors.white),
+              SizedBox(width: 10),
+              CustomText(
+                text: errorMas,
+                color: Colors.white,
+                weight: FontWeight.w400,
+                size: 16,
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-
-  } finally {
-
-    if (mounted) {
-      setState(() {
-        isLoading = false;
-      });
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
-
   }
-
-}
 
   @override
   void initState() {
@@ -205,10 +211,6 @@ class _LoginViewState extends State<LoginView> {
 
                 SizedBox(height: 20),
 
-
-
-                
-
                 //Login
                 isLoading
                     ? Center(
@@ -271,7 +273,7 @@ class _LoginViewState extends State<LoginView> {
                       size: 16,
                     ),
                     GestureDetector(
-                      onTap: (){
+                      onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(

@@ -4,7 +4,6 @@ import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/Applications/view/applications_view.dart';
 import 'package:upply_app/features/Matched_Jobs/view/matched_jobs_view.dart';
 import 'package:upply_app/features/home/view/home_view.dart';
-import 'package:upply_app/features/notifications/view/notification_view.dart';
 import 'package:upply_app/features/profile/view/profile_view.dart';
 import 'package:upply_app/features/saved_jobs/view/saved_jobs_view.dart';
 import 'package:flutter_svg/flutter_svg.dart';

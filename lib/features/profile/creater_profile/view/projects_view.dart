@@ -4,8 +4,7 @@ import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dar
 import 'package:upply_app/features/profile/creater_profile/view/upload_resume_view.dart';
 import 'package:upply_app/features/profile/creater_profile/widget/custom_appbar.dart';
 import 'package:upply_app/features/profile/data/models/Projects_model.dart';
-import 'package:upply_app/features/profile/data/models/experience_model.dart';
-import 'package:upply_app/features/profile/view/profile_view.dart';
+
 import 'package:upply_app/root.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_but_add.dart';

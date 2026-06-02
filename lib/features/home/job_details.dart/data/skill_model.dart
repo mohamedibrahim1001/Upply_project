@@ -1,5 +1,5 @@
 class SkillModel {
-  final int? skillId; // 👈 خليها optional
+  final int? skillId; 
   final String skillName;
 
   SkillModel({

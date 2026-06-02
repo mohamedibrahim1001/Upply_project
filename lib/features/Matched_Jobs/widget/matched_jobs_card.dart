@@ -192,21 +192,11 @@ class _MatchedJobsCardState extends State<MatchedJobsCard> {
                                   weight: FontWeight.bold,
                                   size: 24,
                                 ),
-                                // CustomText(
-                                //   text: '$percentage%',
-                                //   color: getMatchColor(percentage),
-                                //   weight: FontWeight.bold,
-                                //   size: 24,
-                                // ),
+                                
                               ],
                             ),
 
-                            // CustomText(
-                            //   text: 'Aligned with your profile and experience',
-                            //   color: Colors.blue.shade400,
-                            //   weight: FontWeight.w500,
-                            //   size: 18,
-                            // ),
+                            
                             SizedBox(height: 5),
                             SizedBox(
                               height: 6,
@@ -815,7 +805,7 @@ class _MatchedJobsCardState extends State<MatchedJobsCard> {
 
                                                                         Navigator.pop(
                                                                           context,
-                                                                        ); // اقفل الشيت
+                                                                        ); 
 
                                                                         Navigator.push(
                                                                           context,

@@ -4,7 +4,6 @@ import 'package:upply_app/features/profile/creater_profile/data/profile_repo.dar
 import 'package:upply_app/features/profile/creater_profile/view/projects_view.dart';
 import 'package:upply_app/features/profile/creater_profile/widget/custom_appbar.dart';
 import 'package:upply_app/features/profile/data/models/experience_model.dart';
-import 'package:upply_app/features/profile/data/models/link_model.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_but_add.dart';
 import 'package:upply_app/shared/custom_dateTextFormField.dart';
@@ -186,7 +185,7 @@ class _ExperienceViewState extends State<ExperienceView> {
                                     width: 150,
                                     onDateSelected: (date) {
                                       startDateIso = date
-                                          .toIso8601String(); // 🔥
+                                          .toIso8601String(); 
                                     },
                                   ),
                                 ],
@@ -277,14 +276,6 @@ class _ExperienceViewState extends State<ExperienceView> {
                             ),
                           ),
                           SizedBox(height: 20),
-
-
-
-
-
-
-
-
 
                           ListView.builder(
                             shrinkWrap: true,

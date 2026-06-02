@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
 class CustomBut extends StatelessWidget {

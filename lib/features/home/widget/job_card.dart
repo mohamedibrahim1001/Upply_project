@@ -101,27 +101,7 @@ class _JobCardState extends State<JobCard> {
                       Expanded(
                         child: Row(
                           children: [
-                            // Padding(
-                            //   padding: const EdgeInsets.only(right: 10),
-                            //   child: Container(
-                            //     height: 45,
-                            //     width: 45,
-                            //     decoration: BoxDecoration(
-                            //       color: Colors.grey.shade100,
-                            //       borderRadius: BorderRadius.circular(12),
-                            //     ),
-                            //     child: Center(
-                            //       child: CustomText(
-                            //         text: widget.company.isNotEmpty
-                            //             ? widget.company[0].toUpperCase()
-                            //             : '?',
-                            //         color: Colors.black,
-                            //         weight: FontWeight.bold,
-                            //         size: 28,
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ),
+                            
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,25 +182,7 @@ class _JobCardState extends State<JobCard> {
                         ),
                       ),
 
-                      // IconButton(
-                      //   onPressed: () async {
-                      //     if (isBookmarked) {
-                      //       await bookmarkRepo.removeBookmark(widget.jobId);
-                      //     } else {
-                      //       await bookmarkRepo.addBookmark(widget.jobId);
-                      //     }
-
-                      //     setState(() {
-                      //       isBookmarked = !isBookmarked;
-                      //     });
-                      //   },
-
-                      //   icon: Icon(
-                      //     isBookmarked ? Icons.bookmark : Icons.bookmark_outline,
-                      //     size: 30,
-                      //     color: AppColors.primary,
-                      //   ),
-                      // ),
+                     
                       widget.status.toLowerCase() == 'open'
                           ? Padding(
                               padding: const EdgeInsets.only(top: 6),

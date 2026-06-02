@@ -73,25 +73,7 @@ class _ApplicationsCardState extends State<ApplicationsCard> {
                   children: [
                     Row(
                       children: [
-                        // Padding(
-                        //   padding: const EdgeInsets.only(right: 10),
-                        //   child: Container(
-                        //     height: 45,
-                        //     width: 45,
-                        //     decoration: BoxDecoration(
-                        //       color: Colors.grey.shade100,
-                        //       borderRadius: BorderRadius.circular(12),
-                        //     ),
-                        //     child: Center(
-                        //       child: CustomText(
-                        //         text: 'T',
-                        //         color: Colors.black,
-                        //         weight: FontWeight.bold,
-                        //         size: 28,
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
+                        
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

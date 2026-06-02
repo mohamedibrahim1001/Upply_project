@@ -239,37 +239,7 @@ class _FeedbackViewState extends State<FeedbackView> {
                 ],
               ),
             ),
-            // Container(
-            //   width: double.infinity,
-            //   decoration: BoxDecoration(
-            //     color: Colors.white,
-            //     borderRadius: BorderRadius.circular(12),
-
-            //   ),child: Column(
-            //     mainAxisAlignment: MainAxisAlignment.start,
-            //     children: [
-            //       Container(
-            //         width: double.infinity,
-            //         decoration: BoxDecoration(
-            //           color: Colors.blue.shade50,
-            //           borderRadius: BorderRadius.only(
-            //             topLeft: Radius.circular(12),
-            //             topRight: Radius.circular(12)
-            //           )
-            //         ),child: Padding(
-            //           padding: const EdgeInsets.all(8),
-            //           child: Column(
-            //             crossAxisAlignment: CrossAxisAlignment.start,
-            //             children: [
-            //               CustomText(text: 'Apply with this Analysis', color: Colors.blue, weight: FontWeight.bold, size: 18),
-            //               CustomText(text: 'Direct Contact / External Application', color: Colors.blue, weight: FontWeight.w300, size: 16),
-            //             ],
-            //           ),
-            //         ),
-            //       )
-            //     ],
-            //   ),
-            // )
+            
           ],
         ),
       ),
@@ -335,32 +305,7 @@ class _FeedbackViewState extends State<FeedbackView> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          // Align(
-          //   alignment: Alignment.centerLeft,
-          //   child: Text(
-          //     title,
-          //     style: TextStyle(color: color, fontWeight: FontWeight.bold),
-          //   ),
-          // ),
-          // const SizedBox(height: 10),
-          // Wrap(
-          //   spacing: 8,
-          //   runSpacing: 8,
-          //   children: list.map((e) {
-          //     return Container(
-          //       padding:
-          //           const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          //       decoration: BoxDecoration(
-          //         color: bg,
-          //         borderRadius: BorderRadius.circular(20),
-          //       ),
-          //       child: Text(
-          //         e,
-          //         style: TextStyle(color: color),
-          //       ),
-          //     );
-          //   }).toList(),
-          // )
+          
           Container(
             height: 40,
             width: double.infinity,

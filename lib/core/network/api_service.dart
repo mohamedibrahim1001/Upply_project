@@ -1,11 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:upply_app/core/network/api_erroe.dart';
+
 import 'package:upply_app/core/network/api_exceptions.dart';
 import 'package:upply_app/core/network/dio_client.dart';
 
 class ApiService {
   final DioClient _dioClient =
-      DioClient(); //عشان اقدر استخدم ال DioClient ف الكلاس ده
+      DioClient(); 
 
   //CRUD METHODS
 
@@ -42,8 +43,17 @@ class ApiService {
       data: body,
     );
     return response.data;
-  } on DioError catch (e) {
-    throw ApiExceptions.handleError(e);
+
+  } on DioException catch (e) {
+    if (e.response != null) {
+      throw ApiError(
+        message: e.response?.data['message'] ?? "Server error",
+      );
+    } else {
+      throw ApiError(
+        message: "Check your internet connection",
+      );
+    }
   }
 }
 
@@ -58,28 +68,7 @@ class ApiService {
     }
   }
 
-  //delete
-  // Future<dynamic> delete(String endPoint,Map<String,dynamic>body) async {
-  //   try {
-  //     final response = await _dioClient.dio.delete(endPoint,data: body);
-  //     return response.data;
-  //   } on DioError catch (e) {
-  //     //return ApiExceptions.handleError(e);
-  //     throw ApiExceptions.handleError(e);
-  //   }
-  // }
 
-//   Future<dynamic> delete(String endPoint, {Map<String, dynamic>? body}) async {
-//   try {
-//     final response = await _dioClient.dio.delete(
-//       endPoint,
-//       data: body,
-//     );
-//     return response.data;
-//   } on DioError catch (e) {
-//     throw ApiExceptions.handleError(e);
-//   }
-// }
 
 Future<dynamic> delete(String endPoint) async {
   try {

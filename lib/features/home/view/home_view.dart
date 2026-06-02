@@ -151,28 +151,7 @@ class _HomeViewState extends State<HomeView> {
                                       ],
                                     ),
 
-                                    // CircleAvatar(
-                                    //   radius: 22,
-                                    //   backgroundColor: Colors.white,
-                                    //   child: isLoadingUser
-                                    //       ? const SizedBox(
-                                    //           height: 15,
-                                    //           width: 15,
-                                    //           child: CircularProgressIndicator(
-                                    //             strokeWidth: 2,
-                                    //           ),
-                                    //         )
-                                    //       : Text(
-                                    //           userName.isNotEmpty
-                                    //               ? userName[0].toUpperCase()
-                                    //               : '?',
-                                    //           style: TextStyle(
-                                    //             color: AppColors.primary,
-                                    //             fontWeight: FontWeight.bold,
-                                    //             fontSize: 28,
-                                    //           ),
-                                    //         ),
-                                    // ),
+                                    
                                     GestureDetector(
                                       onTap: () {
                                         Navigator.push(

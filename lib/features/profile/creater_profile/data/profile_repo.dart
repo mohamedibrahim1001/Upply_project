@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:upply_app/core/network/api_service.dart';
-
-
 import 'package:upply_app/features/profile/data/models/Projects_model.dart';
 import 'package:upply_app/features/profile/data/models/experience_model.dart';
 import 'package:upply_app/features/profile/data/models/link_model.dart';
@@ -91,7 +89,7 @@ Future<void> addExperiences(List<ExperienceModel> experiences) async {
       {
         "title": exp.jobTitle,
         "organization": exp.organization,
-        "startDate": exp.startDate, // 👈 جاهز ISO
+        "startDate": exp.startDate, 
         "endDate": exp.endDate,
         "description": exp.description,
       },
@@ -209,6 +207,19 @@ Future<Map<String, dynamic>> previewParsedResume(int resumeId) async {
   );
 
   return res;
+}
+
+Future<void> confirmAutoFill(int resumeId, List<String> skills) async {
+  await apiService.post(
+    '/user/me/resume/parse/$resumeId/confirm',
+    {
+      "applyPersonal": false,
+      "applyExperiences": true,
+      "applyProjects": true,
+      "applySocialLinks": false,
+      "selectedSkills": skills,  
+    },
+  );
 }
 
 }

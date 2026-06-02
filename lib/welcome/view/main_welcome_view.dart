@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/features/auth/view/login_view.dart';
 import 'first_screen_view.dart';
@@ -16,13 +17,18 @@ class _MainWelcomeViewState extends State<MainWelcomeView> {
   final PageController _controller = PageController();
   int currentIndex = 0;
 
-  void nextPage() {
+  void nextPage() async {
   if (currentIndex < 2) {
     _controller.nextPage(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
   } else {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool('isFirstTime', false);
+    print("isFirstTime saved = false");
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -39,7 +45,7 @@ class _MainWelcomeViewState extends State<MainWelcomeView> {
       body: Column(
         children: [
 
-          /// 🔥 الصفحات
+
           Expanded(
             child: PageView(
               controller: _controller,
@@ -56,7 +62,7 @@ class _MainWelcomeViewState extends State<MainWelcomeView> {
             ),
           ),
 
-          /// 🔵 dots indicator
+
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(3, (index) {

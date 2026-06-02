@@ -276,7 +276,7 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                       ),
                     ),
 
-                  /// 👇 Title
+                  
                   CustomText(
                     text: job?.title ?? '',
                     color: Colors.white,
@@ -286,7 +286,7 @@ class _RootJobDetailsState extends State<RootJobDetails> {
                     overflow: TextOverflow.ellipsis,
                   ),
 
-                  /// 👇 Organization
+                  
                   if ((job?.organizationName ?? '').isNotEmpty)
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1323,7 +1323,7 @@ class _RootJobDetailsState extends State<RootJobDetails> {
 
                                                           Navigator.pop(
                                                             context,
-                                                          ); // اقفل الشيت
+                                                          ); 
 
                                                           Navigator.push(
                                                             context,

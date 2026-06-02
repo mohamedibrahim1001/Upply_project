@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-import 'package:upply_app/core/network/api_service.dart';
 
 class UserModel {
   final String email;
