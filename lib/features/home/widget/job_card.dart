@@ -190,35 +190,17 @@ class _JobCardState extends State<JobCard> {
                                 height: 22,
                                 width: 55,
                                 decoration: BoxDecoration(
-                                  color: Colors.green.shade50,
+                                  color: Colors.green.shade400,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    width: 1.2,
-                                    color: Colors.green.shade300,
-                                  ),
+                                  
                                 ),
                                 child: Center(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: 2,
+                                  child: CustomText(
+                                          text: 'OPEN',
+                                          color: Colors.white,
+                                          weight: FontWeight.w600,
+                                          size: 12,
                                         ),
-                                        child: CircleAvatar(
-                                          backgroundColor:
-                                              Colors.green.shade600,
-                                          radius: 2,
-                                        ),
-                                      ),
-                                      CustomText(
-                                        text: 'Open',
-                                        color: Colors.green.shade600,
-                                        weight: FontWeight.w600,
-                                        size: 12,
-                                      ),
-                                    ],
-                                  ),
                                 ),
                               ),
                             )
@@ -228,34 +210,17 @@ class _JobCardState extends State<JobCard> {
                                 height: 22,
                                 width: 55,
                                 decoration: BoxDecoration(
-                                  color: Colors.red.shade50,
+                                  color: Colors.red.shade500,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    width: 1.2,
-                                    color: Colors.red.shade300,
-                                  ),
+                                  
                                 ),
-                                child: Center(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: 2,
+                                child:Center(
+                                  child: CustomText(
+                                          text: 'CLOSED',
+                                          color: Colors.white,
+                                          weight: FontWeight.w600,
+                                          size: 12,
                                         ),
-                                        child: CircleAvatar(
-                                          backgroundColor: Colors.red.shade600,
-                                          radius: 2,
-                                        ),
-                                      ),
-                                      CustomText(
-                                        text: 'Closed',
-                                        color: Colors.red.shade600,
-                                        weight: FontWeight.w600,
-                                        size: 12,
-                                      ),
-                                    ],
-                                  ),
                                 ),
                               ),
                             ),

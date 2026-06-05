@@ -45,6 +45,8 @@ dependencies:
   lottie: ^2.7.0
   firebase_core: ^2.30.0
   firebase_messaging: ^14.7.10
+  app_links: ^3.4.0
+  
 
 dev_dependencies:
   flutter_test:
@@ -92,7 +94,26 @@ flutter:
     - assets/images/icons/elements.svg
     - assets/images/welcome/
     - assets/animations/
-
+  # fonts: 
+  #   - family: Newsreader
+  #     fonts:
+  #       - asset: assets/fonts/Newsreader_24pt-Regular.ttf
+  #       - asset: assets/fonts/Newsreader_24pt-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Newsreader_24pt-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Newsreader_24pt-Bold.ttf
+  #         weight: 700
+  fonts: 
+    - family: Jakarta
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
     
   #   - images/a_dot_ham.jpeg
 

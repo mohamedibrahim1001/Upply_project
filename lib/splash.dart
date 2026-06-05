@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
 import 'package:upply_app/core/utils/pref_helper.dart';
+import 'package:upply_app/deep_link_handler.dart';
 import 'package:upply_app/features/auth/view/login_view.dart';
 import 'package:upply_app/root.dart';
 
@@ -50,6 +51,7 @@ class _SplashState extends State<Splash> {
 
     checkLogin();
     getToken(); 
+    DeepLinkHandler.init(context);
   }
 
   void getToken() async {

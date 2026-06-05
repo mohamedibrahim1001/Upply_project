@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
+import 'package:upply_app/features/auth/data/auth_repo.dart';
+import 'package:upply_app/features/auth/view/forgot_password.dart/CheckEmailView.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_text.dart';
 import 'package:upply_app/shared/custom_textFormfield_login_Or_logup.dart';
@@ -12,8 +14,42 @@ class ForgotPasswordView extends StatefulWidget {
 }
 
 class _ForgotPasswordViewState extends State<ForgotPasswordView> {
-
   late TextEditingController emailAddController;
+  bool isLoading = false;
+  Future<void> sendResetEmail() async {
+  if (emailAddController.text.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Enter your email")),
+    );
+    return;
+  }
+
+  setState(() {
+    isLoading = true;
+  });
+
+  try {
+    await AuthRepo().forgotPassword(
+      emailAddController.text.trim(),
+    );
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CheckEmailView(),
+      ),
+    );
+
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Something went wrong")),
+    );
+  }
+
+  setState(() {
+    isLoading = false;
+  });
+}
 
   @override
   void initState() {
@@ -21,10 +57,10 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     emailAddController = TextEditingController();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
 
       body: Padding(
@@ -76,7 +112,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
             SizedBox(height: 5),
 
             Text(
-              'Enter your email, we will send you a \nverification code',
+              'Enter your email, we will send you a reset link',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.grey,
@@ -85,34 +121,35 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
               ),
             ),
 
-            SizedBox(
-              height: 20,
-            ),
+            SizedBox(height: 20),
 
             Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomText(
-                    text: 'Email Address',
-                    color: Colors.black,
-                    weight: FontWeight.w500,
-                    size: 18,
-                  ),
-                  CustomTextformfieldLoginOrLogup(
-                    hint: 'Enter your email',
-                    ispassword: false,
-                    controller: emailAddController,
-                    validatorText: 'Email address is required',
-                  ),
-                ],
-              ),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomText(
+                  text: 'Email Address',
+                  color: Colors.black,
+                  weight: FontWeight.w500,
+                  size: 18,
+                ),
+                CustomTextformfieldLoginOrLogup(
+                  hint: 'Enter your email',
+                  ispassword: false,
+                  controller: emailAddController,
+                  validatorText: 'Email address is required',
+                ),
+              ],
+            ),
 
+            SizedBox(height: 30),
 
-              SizedBox(
-                height: 30,
-              ),
-
-              CustomBut(backgroundColor: AppColors.primary, colorBorder: AppColors.primary, Text: 'Send Code', colorText: Colors.white)
+            CustomBut(
+              backgroundColor: AppColors.primary,
+              colorBorder: AppColors.primary,
+              Text: isLoading ? 'Loading...' : 'Send Reset Link',
+              colorText: Colors.white,
+              onTap: sendResetEmail,
+            ),
           ],
         ),
       ),

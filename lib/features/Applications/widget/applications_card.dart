@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
+import 'package:upply_app/features/home/job_details.dart/view/root_job_details.dart';
 
 import 'package:upply_app/features/notifications/view/application_stages_view.dart';
 import 'package:upply_app/shared/custom_text.dart';
@@ -8,12 +9,14 @@ class ApplicationsCard extends StatefulWidget {
   final String jobTitle;
   final String coverLetter;
   final String status;
+  final int jobId;
 
   const ApplicationsCard({
     super.key,
     required this.jobTitle,
     required this.coverLetter,
-    required this.status,
+    required this.status, required this.jobId,
+    
   });
 
   @override
@@ -22,15 +25,24 @@ class ApplicationsCard extends StatefulWidget {
 
 class _ApplicationsCardState extends State<ApplicationsCard> {
   Color getStatusColor(String status) {
+    
     switch (status) {
       case 'SUBMITTED':
         return AppColors.primary;
-      case 'PENDING':
-        return Color(0xffFCCD16);
+      case 'UNDER_REVIEW':
+        return Colors.orange;
+      case 'SHORTLISTED':
+        return Colors.blue;
+      case 'INTERVIEW':
+        return Colors.deepPurple;
+      case 'OFFERED':
+        return Colors.teal;
+      case 'HIRED':
+        return Colors.green;
       case 'REJECTED':
-        return Color(0xffD81C1C);
-      case 'ACCEPTED':
-        return Color(0xff6AE57F);
+        return Colors.red;
+      case 'WITHDRAWN':
+        return Colors.grey;
       default:
         return Colors.grey;
     }
@@ -73,7 +85,6 @@ class _ApplicationsCardState extends State<ApplicationsCard> {
                   children: [
                     Row(
                       children: [
-                        
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -169,7 +180,7 @@ class _ApplicationsCardState extends State<ApplicationsCard> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (v) {
-                                    return ApplicationStagesView();
+                                    return RootJobDetails(jobId: widget.jobId);
                                   },
                                 ),
                               );
@@ -181,12 +192,6 @@ class _ApplicationsCardState extends State<ApplicationsCard> {
                               size: 17,
                             ),
                           ),
-                        ),
-
-                        Icon(
-                          Icons.arrow_forward,
-                          size: 25,
-                          color: AppColors.primary,
                         ),
                       ],
                     ),

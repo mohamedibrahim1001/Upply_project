@@ -68,6 +68,7 @@ Widget build(BuildContext context) {
                       jobTitle: app['jobTitle'] ?? '',
                       coverLetter: app['coverLetter'] ?? '',
                       status: app['status'] ?? '',
+                       jobId: app['jobId'],
                     ),
                   );
                 },

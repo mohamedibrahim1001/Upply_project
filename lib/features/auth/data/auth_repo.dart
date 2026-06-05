@@ -29,7 +29,31 @@ class AuthRepo {
     throw ApiError(message: "Unexpected error occurred");
   }
 }
+//forgot_pass
+Future<void> forgotPassword(String email) async {
+  try {
+    await apiService.post('/auth/forgot-password', {
+      'email': email,
+    });
+  } catch (e) {
+    if (e is ApiError) {
+      throw e;
+    }
+    throw ApiError(message: "Failed to send reset link");
+  }
+}
 
+//resetPassword
+Future<void> resetPassword(String password, String token) async {
+  try {
+    await apiService.post('/auth/reset-password', {
+      'newPassword': password,
+      'token': token,
+    });
+  } catch (e) {
+    throw ApiError(message: "Reset password failed");
+  }
+}
   //Register
   Future<void> register(
   String firstName,

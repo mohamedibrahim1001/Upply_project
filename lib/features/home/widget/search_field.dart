@@ -20,7 +20,7 @@ class SearchField extends StatelessWidget {
         style: TextStyle(fontSize: 14),
         decoration: InputDecoration(
           prefixIcon: Icon(CupertinoIcons.search, size: 20),
-          suffixIcon: Icon(Icons.tune, size: 24),
+          // suffixIcon: Icon(Icons.tune, size: 24),
           hintText: 'Search jobs, companies...',
           fillColor: Colors.white,
           filled: true,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upply_app/core/constants/app_colors.dart';
+import 'package:upply_app/features/auth/view/login_view.dart';
 import 'package:upply_app/shared/custom_but.dart';
 import 'package:upply_app/shared/custom_text.dart';
 
@@ -46,6 +47,12 @@ class ResetSuccessView extends StatelessWidget {
                 colorBorder: AppColors.primary,
                 Text: 'Log in',
                 colorText: Colors.white,
+                onTap: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => LoginView()),
+                  );
+                },
               ),
             ],
           ),

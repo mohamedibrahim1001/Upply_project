@@ -7,6 +7,7 @@ import 'package:upply_app/features/auth/data/auth_repo.dart';
 import 'package:upply_app/features/auth/view/forgot_password.dart/forgot_password_view.dart';
 import 'package:upply_app/features/auth/view/register_view.dart';
 import 'package:upply_app/features/auth/widget/social_login_buttons.dart';
+import 'package:upply_app/features/notifications/data/fcm.api.dart';
 
 import 'package:upply_app/features/profile/creater_profile/view/personal_Info.dart';
 import 'package:upply_app/root.dart';
@@ -41,6 +42,7 @@ class _LoginViewState extends State<LoginView> {
         emailAddController.text.trim(),
         passwordController.text.trim(),
       );
+      await FcmApi().iniNotifactions();
 
       if (!mounted) return;
 
@@ -115,7 +117,8 @@ class _LoginViewState extends State<LoginView> {
           child: Form(
             key: _formkey,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(height: 100),
 
@@ -125,7 +128,7 @@ class _LoginViewState extends State<LoginView> {
                   text: 'Login Your Account',
                   color: Colors.black,
                   weight: FontWeight.bold,
-                  size: 30,
+                  size: 26,
                 ),
 
                 SizedBox(height: 20),
@@ -230,34 +233,91 @@ class _LoginViewState extends State<LoginView> {
                         },
                       ),
 
-                SizedBox(height: 20),
+                SizedBox(height: 15),
 
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    Container(height: 1, width: 130, color: Color(0xffE5E4E3)),
-                    CustomText(
-                      text: 'or',
-                      color: Colors.grey,
-                      weight: FontWeight.w300,
-                      size: 16,
+                    Expanded(
+                      child: Container(height: 1, color: Color(0xffE5E4E3)),
                     ),
-                    Container(height: 1, width: 130, color: Color(0xffE5E4E3)),
+
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: CustomText(
+                        text: 'or',
+                        color: Colors.grey,
+                        weight: FontWeight.w300,
+                        size: 16,
+                      ),
+                    ),
+
+                    Expanded(
+                      child: Container(height: 1, color: Color(0xffE5E4E3)),
+                    ),
                   ],
                 ),
 
-                SizedBox(height: 20),
+                SizedBox(height: 15),
 
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SocialLoginButtons(
-                      text: 'Google',
-                      image: 'assets/images/logo/google.png',
+                    Padding(
+                      padding: const EdgeInsets.only(right: 9),
+                      child: Container(
+                        height: 55,
+                        width: 55,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.grey.shade300,
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 10,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Image.asset(
+                            'assets/images/logo/google.png',
+                            width: 30,
+                          ),
+                        ),
+                      ),
                     ),
-                    SocialLoginButtons(
-                      text: 'Facebook',
-                      image: 'assets/images/logo/facebook.png',
+
+                    Padding(
+                      padding: const EdgeInsets.only(left: 9),
+                      child: Container(
+                        height: 55,
+                        width: 55,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.grey.shade300,
+                            width: 1.2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 10,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Image.asset(
+                            'assets/images/logo/Facebook_f_logo_(2019).svg.webp',
+                            width: 34,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),

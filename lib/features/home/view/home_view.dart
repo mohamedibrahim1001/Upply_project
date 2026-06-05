@@ -140,6 +140,7 @@ class _HomeViewState extends State<HomeView> {
                                           color: Colors.white,
                                           weight: FontWeight.bold,
                                           size: 30,
+                                          
                                         ),
                                         CustomText(
                                           text:
@@ -200,7 +201,7 @@ class _HomeViewState extends State<HomeView> {
                                       color: Colors.grey,
                                     ),
                                     SizedBox(height: 10),
-                                    Text("No jobs found"),
+                                    Text("No jobs found",style: TextStyle(color: Colors.grey),),
                                   ],
                                 ),
                               ),
